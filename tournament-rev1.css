@@ -297,3 +297,7 @@ html:root body #scsTournamentContinue .scs-tmgr-tournament-open:is(:active,.scs-
  .scs-status-match-card .scs-status-match-foot>span{flex-basis:auto}
 }
 .scs-status-match-head .scs-match-stage-subtitle{display:block;margin-top:2px;color:#8acdf4}
+/* Keep the approved winner cup beside the players, never on its own row. */
+.scs-status-match-card .scs-status-team.is-winner{grid-template-columns:minmax(0,1fr) 28px auto;column-gap:8px}
+.scs-status-match-card .scs-status-team>.scs-status-trophy{align-self:center;justify-self:center;font-size:27px;line-height:1;margin:0}
+@media(max-width:380px){.scs-status-match-card .scs-status-team.is-winner{grid-template-columns:minmax(0,1fr) 24px auto;column-gap:6px}.scs-status-match-card .scs-status-team>.scs-status-trophy{font-size:24px}}
