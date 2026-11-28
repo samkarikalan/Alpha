@@ -38,3 +38,7 @@ Tournament may keep setup locally or sync it separately. Assigned matches are du
 Scoreboard tournament discovery, history approval checks and submission use match records only. Its background club download must not fetch tournament snapshots. Ordinary rounds continue to read/write their existing session/round records and are not converted to match-only records.
 
 Required release tests: independent-publication.cjs, native-publication.cjs and rounds-unchanged.cjs, plus schema/Worker security tests. The independent tests must start with ZERO server tournament/session records and a deliberately stalled snapshot upload.
+
+## Organizer match actions
+
+Assigned Group, Team and Knockout court cards share Reassign, Unassign and Mark winner. Actions are durably saved before transfer and use server revision checks. Reassign and Unassign preserve recorded scores; Unassign hides unfinished matches from Scoreboard until assigned again. An assignment generation prevents old publication retries from undoing these actions. Manual set scores and an explicit matching winner produce a submitted result, which still requires organizer approval. Approved matches remain immutable. These controls do not alter ordinary rounds.
