@@ -42,3 +42,8 @@ Required release tests: independent-publication.cjs, native-publication.cjs and 
 ## Organizer match actions
 
 Assigned Group, Team and Knockout court cards share Reassign, Unassign and Mark winner. Actions are durably saved before transfer and use server revision checks. Reassign and Unassign preserve recorded scores; Unassign hides unfinished matches from Scoreboard until assigned again. An assignment generation prevents old publication retries from undoing these actions. Manual set scores and an explicit matching winner produce a submitted result, which still requires organizer approval. Approved matches remain immutable. These controls do not alter ordinary rounds.
+
+
+## Rev1 separate Supabase tournament store
+
+SCSTDB holds tournament snapshots, tournament-only session backups, normalized matches and private passwords. SCSDB remains the login/club/role/ordinary-round authority. The Worker verifies users against SCSDB and uses separate server-only SCSTDB credentials for tournament data. Browser clients never receive either service-role key. Before selecting the new store, pause tournament writes, export/import/verify existing snapshots/matches/passwords with the same IDs and revisions, seal the import, then explicitly activate the new Worker setting. Never switch to an empty destination or silently fall back to writing two databases. Preserve source data and local pending work. Rev2/D1 is not enabled by this update.

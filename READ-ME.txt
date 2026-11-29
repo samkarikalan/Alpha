@@ -1,21 +1,20 @@
-Assigned match actions — consolidated updated files
+REV1 — SCSTDB separate tournament database
 
-Supabase: ALREADY UPDATED on SCSDB.
-The organizer management function and stale-assignment protection are installed. Function execution is restricted to the Worker service role. No live match results were changed. SQL under deployment/ is reference only for SCSDB.
+SCSTDB project dqbdawpntvwugznnrnna is prepared and healthy. Its tables/functions are ALREADY INSTALLED and verified as Worker/service-only. No existing SCSDB tournament, match, account or club record was changed or deleted. Existing tournament data has not yet been copied, and live Worker/app routing has not been changed here.
 
-Still required:
-1. Deploy deployment/SCS-Worker-match-actions.js to the existing scs-app Worker, retaining existing secrets/bindings.
-2. Upload the root app files to the current app. This package includes the latest independent tournament-match sync changes.
-3. Update/reopen Tournament and Scoreboard on every device. Do not clear site data or local saved work.
-4. Worker POST /tournament/live capabilities must include matchManagement:true, directPublication:true and protocol:2. An older Worker cannot execute the new menu actions; local pending work remains retained.
+START WITH deployment/DEPLOY-REV1-SCSTDB.md.
 
-Every assigned Group, Team and Knockout court card has a ⋯ menu:
-- Reassign: choose a free allocated court. Recorded score is retained.
-- Unassign: release the court and keep the score. An unfinished match leaves Scoreboard until explicitly assigned again.
-- Mark winner: enter completed set scores and select the winning team. Save submits the result for organizer approval; it does not bypass approval. Best-of-three accepts two or three completed sets with a consistent winner.
+Keep the existing Worker SUPABASE_URL and SUPABASE_KEY unchanged for SCSDB login, clubs, players and ordinary rounds. Add:
+- TOURNAMENT_DB_URL: https://dqbdawpntvwugznnrnna.supabase.co
+- Secret TOURNAMENT_DB_SERVICE_ROLE_KEY: SCSTDB legacy service_role JWT key, entered directly in Cloudflare Settings. Do NOT paste it in chat or app files.
+- SCS_TOURNAMENT_DB=main while staging; separate only after verified migration.
+- SCS_TOURNAMENT_WRITES_PAUSED=1 during migration, then 0 to resume.
+- Temporary secret TDB_MIGRATION_TOKEN for the migration tool; remove after verification.
 
-Only organizers can perform these actions. Approved results remain locked. Changes save locally before sending, display progress/errors, and can be closed while sending. A changed match requires fresh review instead of overwriting newer work. An old queued assignment cannot undo a completed move/unassignment.
+Deploy the included full Worker with current bindings retained. Update the app files. Pause tournament activity, export source setup/court sessions/matches/passwords, import to SCSTDB, verify, seal import, then activate separate and resume. Follow the guide in order. Do not activate an empty target or clear app/site data.
 
-Tournament Scoreboard discovery/submission still uses match records only. Ordinary rounds retain their existing session/round behavior. Private device history stays private to the device.
+This package includes the latest Rev1 UI fixes and contains no Rev2/D1 activation. It is an updated-files package, not a complete standalone site; keep other existing app assets/images. Tournament saves remain local first, followed by the existing sync queue. There is no new Publish button in this update.
 
-Validation uses isolated PostgreSQL, real app browser flows and mocked Worker endpoints. No production result is used as a test fixture. Worker/app deployment is not automatic.
+Login and club permissions still require SCSDB; this split does not remove that dependency. Source backups and local pending work must be retained. After target receives new writes, rollback requires reconciliation rather than changing a flag back to stale source data.
+
+Checks passed: standalone SCSTDB schema, scoped Worker routing/key separation, protected score/approval, idempotent non-overwriting import with original IDs/revisions/passwords, sealed migration, actual separate Tournament/Scoreboard browser contexts, native assignment, local-first scoring UI and unchanged ordinary rounds.

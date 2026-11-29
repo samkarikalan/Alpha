@@ -1,0 +1,15 @@
+PASS setup and tournament-session import retains JSON/timestamps and rejects ordinary rounds.
+PASS SCSTDB standalone schema: no club/account copy, passwords, publish/score/approval lock, preserved import IDs/revisions/passwords, duplicate retry, no overwrite and sealed migration.
+PASS split routing: tournament requests use SCSTDB key/URL; original env/auth untouched; ordinary rounds and cross-club writes rejected.
+
+PASS full assembled Worker routing, module-session validation, revoked token rejected, compact list avoids legacy snapshot/organizer reads, generic /db access blocked.
+
+PASS separate SCSTDB browser: Group/Team/KO published to separate Scoreboard with ZERO server tournaments/sessions while old snapshot upload is stalled; match-only password, final score, approval, private password and immutable result.
+
+PASS actual Group assignment popup confirms Scoreboard delivery and actual KO Court Center starts/assigns/publishes with all tournament/session server requests stalled.
+PASS actual KO Court Center receives and approves a Scoreboard result using only matches, despite stalled full snapshots.
+PASS Group/Team/KO published to separate Scoreboard with ZERO server tournaments/sessions while old snapshot upload is stalled; match-only password, final score, approval, private password and immutable result.
+
+PASS actual scoring UI reads server score instead of stale same-device 99–99, Save & Close saves locally without waiting, History stays pending until server receipt and then shows sent/awaiting approval.
+
+PASS actual Scoreboard still discovers, opens and scores an ordinary round via sessions; no tournament table reads and no match-only scoring/publication writes for rounds.

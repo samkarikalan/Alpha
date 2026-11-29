@@ -47250,3 +47250,33 @@ html[data-scs-app="scoreboard"] #scsScoreboardAppHome h1{display:none}
 .scs-tournament-assignment-action>button:disabled{opacity:.55;border-color:var(--sport-line,#45617f);cursor:default}
 .scs-court-assignment-error{color:#ffb7ae;font-size:15px;line-height:1.5}
 .scs-court-assignment-error:empty{display:none}
+
+/* Rev1: keep both portrait score panels aligned, even with long doubles names. */
+@media (orientation:portrait){
+ #scsScoringOverlay .scs-score-side-actions:not([hidden]) #scsScoreAddA,
+ #scsScoringOverlay .scs-score-side-actions:not([hidden]) #scsScoreAddB{
+  box-sizing:border-box;display:grid!important;grid-template-rows:minmax(80px,1fr) 72px 52px;
+  align-items:center;justify-items:center;align-content:stretch;gap:8px!important;
+  height:auto!important;min-height:252px!important;padding:14px 10px!important;overflow:hidden;
+ }
+ #scsScoringOverlay .scs-score-side-actions #scsScoreAddA>span,
+ #scsScoringOverlay .scs-score-side-actions #scsScoreAddB>span{
+  box-sizing:border-box;display:block!important;align-self:start;min-width:0;width:100%;margin:0!important;
+  font-size:clamp(14px,3.8vw,18px)!important;line-height:1.3!important;overflow-wrap:anywhere;white-space:normal;
+ }
+ #scsScoringOverlay .scs-score-side-actions #scsScoreAddA>strong,
+ #scsScoringOverlay .scs-score-side-actions #scsScoreAddB>strong{
+  display:block!important;align-self:center;margin:0!important;padding:0!important;
+  font-size:clamp(52px,12vw,68px)!important;line-height:1!important;
+ }
+ #scsScoringOverlay .scs-score-side-actions #scsScoreAddA>b,
+ #scsScoringOverlay .scs-score-side-actions #scsScoreAddB>b{
+  box-sizing:border-box;display:flex!important;align-items:center;justify-content:center;
+  width:52px!important;height:52px!important;min-width:52px;min-height:52px;
+  margin:0!important;padding:0!important;flex-shrink:0;border-radius:50%;line-height:1!important;
+ }
+ #scsScoringOverlay[data-scoring-sport="pickleball"] .scs-score-side-actions #scsScoreAddA>b,
+ #scsScoringOverlay[data-scoring-sport="pickleball"] .scs-score-side-actions #scsScoreAddB>b{
+  width:100%!important;min-width:0;max-width:100%;border-radius:8px;background:transparent;color:inherit;font-size:14px;
+ }
+}
