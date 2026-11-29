@@ -4293,7 +4293,7 @@ window.scsActivityReturnHome=function(){
       }
       header.hidden=!active;
       var helpButton=header.querySelector('.scs-workspace-help');if(helpButton)helpButton.hidden=active!=='scsTournamentManager';
-      var saveButton=document.getElementById('scsTournamentHeaderSave');if(saveButton)saveButton.hidden=active!=='scsTournamentOverlay'&&!(active==='scsGroupTournament'&&document.getElementById(active).dataset.readOnly!=='true');
+      var saveButton=document.getElementById('scsTournamentHeaderSave');if(saveButton)saveButton.hidden=true;
       var syncButton=document.getElementById('scsTournamentHeaderSync');if(syncButton)syncButton.hidden=active!=='scsTournamentOverlay'&&active!=='scsGroupTournament';
   var welcomeBack=document.getElementById('scsClubsWelcomeBack');
   if(welcomeBack)welcomeBack.hidden=!(active==='joinClubPage' && window.__scsMyClubsFromWelcome);
@@ -4315,21 +4315,7 @@ window.scsActivityReturnHome=function(){
   if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',init);else init();
 })();
 /* Manual server-to-device tournament session refresh; does not publish local drafts or change ownership. */
-async function scsSyncTournamentFromHeader(){
- var button=document.getElementById('scsTournamentHeaderSync');
- if(!button||button.disabled)return;
- button.disabled=true;button.textContent='↻ Syncing';
- try{
-  if(window.SCSTournamentLocal){await SCSTournamentLocal.settled();await SCSTournamentLocal.refreshFromServer();const home=document.querySelector('#scsTournamentOverlay:not([hidden]) .scs-team-event-home,#scsTeamTournament:not([hidden]) .scs-team-event-home,#scsGroupTournament:not([hidden]) .scs-team-event-home');if(home){if(document.getElementById('scsGroupTournament')&&!document.getElementById('scsGroupTournament').hidden)SCSGroupTournament.open('edit');else if(window.SCSTournament)SCSTournament.open();button.textContent='✓ Refreshed';return;}}
-  var group=document.getElementById('scsGroupTournament');if(group&&!group.hidden&&getComputedStyle(group).display!=='none'){await SCSGroupTournament.syncNow();button.textContent='✓ Synced';return}
-  if(!window.SCSCourtCenter||typeof SCSCourtCenter.refreshTournamentState!=='function')throw new Error('Court Center unavailable');
-  var state=await SCSCourtCenter.refreshTournamentState();
-  if(!state||!state.ready)throw new Error('No active tournament session');
-  if(window.SCSTournament&&typeof SCSTournament.renderLive==='function')SCSTournament.renderLive();
-  button.textContent='✓ Synced';
- }catch(e){button.textContent='Sync failed';alert('Could not refresh tournament from server: '+(e.message||e));}
- finally{button.disabled=false;setTimeout(function(){if(button)button.textContent='↻ Sync'},1800);}
-}
+async function scsSyncTournamentFromHeader(){if(window.SCSTournamentLocal)return SCSTournamentLocal.openPanel(true);alert('Sync is not ready. Reopen the app and try again.');}
 var scsTournamentSaveResetTimer=null;
 async function scsSaveTournamentFromHeader(){
  var button=document.getElementById('scsTournamentHeaderSave');if(!button||button.disabled)return;
