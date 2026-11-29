@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <!-- CLUBS v1.7.4 -->
-<html lang="en" data-scs-app="scoreboard">
+<html lang="en" data-scs-sport="pickleball" data-scs-sport-app="pickleball">
 <head>
   <base href="../">
   <script src="sport-context.js?v=V939"></script>
@@ -83,17 +83,17 @@
   <meta http-equiv="Pragma" content="no-cache">
   <meta http-equiv="Expires" content="0">
 
-  <link rel="apple-touch-icon" sizes="180x180" href="scoreboard/icon-180.png?v=V965-R3">
-  <link rel="manifest" href="scoreboard/manifest.json?v=V965-R3">
-  <meta name="theme-color" content="#0f0f13" id="metaThemeColor">
+  <link rel="apple-touch-icon" sizes="180x180" href="pickleball/icon-180.png?v=V939">
+  <link rel="manifest" href="pickleball/manifest.json?v=V939">
+  <meta name="theme-color" content="#0B4033" id="metaThemeColor">
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-status-bar-style" content="black">
-  <meta name="apple-mobile-web-app-title" content="SCS Scoreboard">
+  <meta name="apple-mobile-web-app-title" content="SCS Pickleball">
   <meta name="mobile-web-app-capable" content="yes">
   <meta charset="UTF-8">
   <meta name="viewport"
         content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
-  <title>SCS Scoreboard</title>
+  <title>SCS Pickleball</title>
 
   <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@300;400;500;600;700&family=Space+Grotesk:wght@500;700&display=swap" rel="stylesheet">
 
@@ -695,7 +695,7 @@ function scsStartKnockoutTournament(){
       <div class="simple-welcome" aria-label="Choose SCS mode">
         <div class="simple-welcome-header">
           <div class="simple-welcome-brand" aria-label="SCS, scs-app.com">
-            <img class="simple-welcome-logo" src="scoreboard/icon-192.png?v=V965-R3" alt="SCS — Badminton and Pickleball">
+            <img class="simple-welcome-logo" src="pickleball/icon-192.png?v=V939" alt="SCS — Badminton and Pickleball">
             <div class="simple-welcome-brand-copy">
               <strong data-scs-sport-brand>SCS-Badminton</strong>
               <span>scs-app.com</span>
@@ -987,7 +987,7 @@ function scsStartKnockoutTournament(){
 
   <header class="auth-app-header" aria-label="SCS">
     <div class="auth-app-brand">
-      <img src="scoreboard/icon-192.png?v=V965-R3" alt="SCS — Badminton and Pickleball">
+      <img src="pickleball/icon-192.png?v=V939" alt="SCS — Badminton and Pickleball">
       <span><strong data-scs-sport-brand>SCS-Badminton</strong><small>scs-app.com</small></span>
     </div>
     <div class="auth-app-tools">
@@ -4293,7 +4293,7 @@ window.scsActivityReturnHome=function(){
       }
       header.hidden=!active;
       var helpButton=header.querySelector('.scs-workspace-help');if(helpButton)helpButton.hidden=active!=='scsTournamentManager';
-      var saveButton=document.getElementById('scsTournamentHeaderSave');if(saveButton)saveButton.hidden=active!=='scsTournamentOverlay'&&!(active==='scsGroupTournament'&&document.getElementById(active).dataset.readOnly!=='true');
+      var saveButton=document.getElementById('scsTournamentHeaderSave');if(saveButton)saveButton.hidden=true;
       var syncButton=document.getElementById('scsTournamentHeaderSync');if(syncButton)syncButton.hidden=active!=='scsTournamentOverlay'&&active!=='scsGroupTournament';
   var welcomeBack=document.getElementById('scsClubsWelcomeBack');
   if(welcomeBack)welcomeBack.hidden=!(active==='joinClubPage' && window.__scsMyClubsFromWelcome);
@@ -4315,21 +4315,7 @@ window.scsActivityReturnHome=function(){
   if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',init);else init();
 })();
 /* Manual server-to-device tournament session refresh; does not publish local drafts or change ownership. */
-async function scsSyncTournamentFromHeader(){
- var button=document.getElementById('scsTournamentHeaderSync');
- if(!button||button.disabled)return;
- button.disabled=true;button.textContent='↻ Syncing';
- try{
-  if(window.SCSTournamentLocal){await SCSTournamentLocal.settled();await SCSTournamentLocal.refreshFromServer();const home=document.querySelector('#scsTournamentOverlay:not([hidden]) .scs-team-event-home,#scsTeamTournament:not([hidden]) .scs-team-event-home,#scsGroupTournament:not([hidden]) .scs-team-event-home');if(home){if(document.getElementById('scsGroupTournament')&&!document.getElementById('scsGroupTournament').hidden)SCSGroupTournament.open('edit');else if(window.SCSTournament)SCSTournament.open();button.textContent='✓ Refreshed';return;}}
-  var group=document.getElementById('scsGroupTournament');if(group&&!group.hidden&&getComputedStyle(group).display!=='none'){await SCSGroupTournament.syncNow();button.textContent='✓ Synced';return}
-  if(!window.SCSCourtCenter||typeof SCSCourtCenter.refreshTournamentState!=='function')throw new Error('Court Center unavailable');
-  var state=await SCSCourtCenter.refreshTournamentState();
-  if(!state||!state.ready)throw new Error('No active tournament session');
-  if(window.SCSTournament&&typeof SCSTournament.renderLive==='function')SCSTournament.renderLive();
-  button.textContent='✓ Synced';
- }catch(e){button.textContent='Sync failed';alert('Could not refresh tournament from server: '+(e.message||e));}
- finally{button.disabled=false;setTimeout(function(){if(button)button.textContent='↻ Sync'},1800);}
-}
+async function scsSyncTournamentFromHeader(){if(window.SCSTournamentLocal)return SCSTournamentLocal.openPanel(true);alert('Sync is not ready. Reopen the app and try again.');}
 var scsTournamentSaveResetTimer=null;
 async function scsSaveTournamentFromHeader(){
  var button=document.getElementById('scsTournamentHeaderSave');if(!button||button.disabled)return;
