@@ -1,0 +1,15 @@
+{
+  "tournament-local.js": "374af42f00d9076465463360c5a698876ce92d0b76d8e4befc43273b25b32be3",
+  "tournament-rev1.css": "c5e5acbd494f0907e1b96d6c7186b25bcd440991bcacc772d15ab7f23b882853",
+  "sw.js": "685e6c9892aaa580e8599b3926221394a91db485df2d563987e893474f0fc209",
+  "index.html": "80252552c40376b704dc1fcf70cfb75702770d5baa95db26d4dc1dd23a0280b0",
+  "badminton/index.html": "3dba3b8820e6a5e5f84eec8a1828bc028852edd20b66b7687a27894f9867a6ed",
+  "pickleball/index.html": "735e71b904c41b352ca9590f3ae890456aad7505b5243323764c448aff325f74",
+  "scoreboard/index.html": "34817c41b1a87d4bd39c57a4ff4ab8e0aa2029e7b0139e9d904d2e24fe742a37",
+  "tournaments/index.html": "9320049f445d5c91a6bf859f898b914a8838d9ea855dc242eb875ee7b920b819",
+  "deployment/SCS-Worker-match-sync.js": "c27e7b666c4504ab3db9f17d12192d23ef513d3aa0d3909d9aa3fb872bb04f5f",
+  "README-DEPLOY-FIRST.txt": "0cd9f5b02dd7cac5f4afde7a3091af8ef2751b85fd5685df5acf3dfed3698036",
+  "validation/server-master.cjs": "ca3b5dda10c1bbf97b516209d30c5655d18dca3772f24c3b5424f589591771c3",
+  "validation/MATCH-LIFECYCLE.md": "57a949ac8041eb31952100d4578cd1525bdc669999bc9c6fd77d89c9aace17a3",
+  "validation/TEST-RESULTS.txt": "10ea704a997f4439ea1d2c6bb7e9e0c9f8c7e523a2c6b910b40afce07dee6a53"
+}

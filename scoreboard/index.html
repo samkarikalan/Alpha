@@ -4293,8 +4293,8 @@ window.scsActivityReturnHome=function(){
       }
       header.hidden=!active;
       var helpButton=header.querySelector('.scs-workspace-help');if(helpButton)helpButton.hidden=active!=='scsTournamentManager';
-      var saveButton=document.getElementById('scsTournamentHeaderSave');if(saveButton)saveButton.hidden=active!=='scsTournamentOverlay'&&!(active==='scsGroupTournament'&&document.getElementById(active).dataset.readOnly!=='true'&&document.getElementById(active).dataset.groupHome!=='true');
-      var syncButton=document.getElementById('scsTournamentHeaderSync');if(syncButton)syncButton.hidden=active!=='scsTournamentOverlay'&&!(active==='scsGroupTournament'&&document.getElementById(active).dataset.groupHome!=='true');
+      var saveButton=document.getElementById('scsTournamentHeaderSave');if(saveButton)saveButton.hidden=active!=='scsTournamentOverlay'&&!(active==='scsGroupTournament'&&document.getElementById(active).dataset.readOnly!=='true');
+      var syncButton=document.getElementById('scsTournamentHeaderSync');if(syncButton)syncButton.hidden=active!=='scsTournamentOverlay'&&active!=='scsGroupTournament';
   var welcomeBack=document.getElementById('scsClubsWelcomeBack');
   if(welcomeBack)welcomeBack.hidden=!(active==='joinClubPage' && window.__scsMyClubsFromWelcome);
       if(active){
@@ -4320,7 +4320,7 @@ async function scsSyncTournamentFromHeader(){
  if(!button||button.disabled)return;
  button.disabled=true;button.textContent='↻ Syncing';
  try{
-  if(window.SCSTournamentLocal){await SCSTournamentLocal.settled();await SCSTournamentLocal.sync({interactive:true});if(SCSTournamentLocal.status().pending){button.textContent='Sync pending';return;}const home=document.querySelector('#scsTournamentOverlay:not([hidden]) .scs-team-event-home,#scsTeamTournament:not([hidden]) .scs-team-event-home,#scsGroupTournament:not([hidden]) .scs-team-event-home');if(home){button.textContent='✓ Synced';return;}}
+  if(window.SCSTournamentLocal){await SCSTournamentLocal.settled();await SCSTournamentLocal.refreshFromServer();const home=document.querySelector('#scsTournamentOverlay:not([hidden]) .scs-team-event-home,#scsTeamTournament:not([hidden]) .scs-team-event-home,#scsGroupTournament:not([hidden]) .scs-team-event-home');if(home){if(document.getElementById('scsGroupTournament')&&!document.getElementById('scsGroupTournament').hidden)SCSGroupTournament.open('edit');else if(window.SCSTournament)SCSTournament.open();button.textContent='✓ Refreshed';return;}}
   var group=document.getElementById('scsGroupTournament');if(group&&!group.hidden&&getComputedStyle(group).display!=='none'){await SCSGroupTournament.syncNow();button.textContent='✓ Synced';return}
   if(!window.SCSCourtCenter||typeof SCSCourtCenter.refreshTournamentState!=='function')throw new Error('Court Center unavailable');
   var state=await SCSCourtCenter.refreshTournamentState();
@@ -4337,16 +4337,19 @@ async function scsSaveTournamentFromHeader(){
  button.disabled=true;button.textContent='Saving…';button.setAttribute('aria-label','Saving tournament');
  var assistHeader=document.getElementById('scsKoPersistentHeader'),overlay=document.getElementById('scsTournamentOverlay');
  var inAssist=!!(assistHeader&&overlay&&overlay.contains(assistHeader));
+ var saveTarget=window.SCSTournamentLocal?.openedTournamentId();
  try{
   var result;
   var group=document.getElementById('scsGroupTournament');
-  if(group&&!group.hidden&&getComputedStyle(group).display!=='none')result=await SCSGroupTournament.saveProgressNow();
+  if(window.SCSTournamentLocal&&document.querySelector('#scsTournamentOverlay:not([hidden]) .scs-team-event-home,#scsGroupTournament:not([hidden])[data-group-home="true"]'))result=true;
+  else if(group&&!group.hidden&&getComputedStyle(group).display!=='none')result=await SCSGroupTournament.saveProgressNow();
   else if(inAssist&&typeof SCSTournament!=='undefined'&&typeof SCSTournament.assistSaveDraft==='function')result=await SCSTournament.assistSaveDraft();
   else if(typeof SCSTournament!=='undefined'&&typeof SCSTournament.saveProgressNow==='function')result=await SCSTournament.saveProgressNow();
   else throw new Error('Tournament saving is unavailable');
   if(result===false)throw new Error('Save was not confirmed');
-  button.textContent='Saved ✓';button.setAttribute('aria-label','Tournament saved');
- }catch(e){button.textContent='Save failed';button.setAttribute('aria-label','Tournament save failed');console.warn('Tournament header save:',e);}
+  if(window.SCSTournamentLocal)await SCSTournamentLocal.saveOpenedTournament(saveTarget||undefined);
+  button.textContent='Saved to server ✓';button.setAttribute('aria-label','Tournament saved to server');
+ }catch(e){button.textContent='Save failed';button.setAttribute('aria-label','Tournament save failed');console.warn('Tournament header save:',e);alert(e.message||'Saved locally · Not sent. Please retry.');}
  finally{button.disabled=false;scsTournamentSaveResetTimer=setTimeout(function(){if(button){button.textContent='Save';button.setAttribute('aria-label','Save tournament')}scsTournamentSaveResetTimer=null},3000)}
 }
 /* V651: All workspace side menus display the same selected My Club identity. */

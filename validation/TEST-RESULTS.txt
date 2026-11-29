@@ -1,0 +1,31 @@
+Final release checks: npm test --prefix match-sync/tests completed with exit code 0.
+
+PASS knockout approval resolves next fixture; Team assignment; wrong players and stale revisions rejected.
+PASS real Postgres schema, assignment, occupied court, score, approval, idempotency, finished-result conflict, immutable approval, unchanged legacy snapshot, deletion tombstones, restricted access
+PASS full assembled Worker routing, module-session validation, revoked token rejected, compact list avoids legacy snapshot/organizer reads, generic /db access blocked.
+PASS Group/Team/KO published to separate Scoreboard with ZERO server tournaments/sessions while old snapshot upload is stalled; match-only password, final score, approval, private password and immutable result.
+PASS actual Group assignment popup confirms Scoreboard delivery and actual KO Court Center starts/assigns/publishes with all tournament/session server requests stalled.
+PASS actual KO Court Center receives and approves a Scoreboard result using only matches, despite stalled full snapshots.
+PASS Group/Team/KO published to separate Scoreboard with ZERO server tournaments/sessions while old snapshot upload is stalled; match-only password, final score, approval, private password and immutable result.
+PASS actual Scoreboard still discovers, opens and scores an ordinary round via sessions; no tournament table reads and no match-only scoring/publication writes for rounds.
+PASS actual scoring UI reads server score instead of stale same-device 99–99, Save & Close saves locally without waiting, History stays pending until server receipt and then shows sent/awaiting approval.
+PASS tournament snapshot echoes cannot overwrite an independently scored match; conflicting unsent finished work is retained.
+PASS actual match ⋯ menu: Reassign preserves score; Unassign hides from Scoreboard and keeps score; stale publication cannot reactivate; reassignment resumes score; Mark winner enters 13–15 and submits for approval.
+PASS actual Group assignment popup confirms Scoreboard delivery and actual KO Court Center starts/assigns/publishes with all tournament/session server requests stalled.
+PASS actual KO Court Center receives and approves a Scoreboard result using only matches, despite stalled full snapshots.
+PASS manager-only actions, stale revision, invalid winner and approved-result immutability.
+PASS occupied-court collision and best-of-three manual result validation.
+PASS manual result is durably saved before server delivery; Close works while sending and later delivery completes.
+PASS assigned Group, KO and Team cards all expose the shared organizer menu.
+PASS Group/Team/KO published to separate Scoreboard with ZERO server tournaments/sessions while old snapshot upload is stalled; match-only password, final score, approval, private password and immutable result.
+PASS SQL rename, duplicate/wrong-parent guards, protected history, atomic membership cascade and shared identities retained.
+PASS Worker authentication, organizer/admin authorization and main-club protection.
+PASS actual drawer rename/selected label/player metadata, search hides whole row, confirmed removal deletes its roster only and returns to All.
+PASS setup and tournament-session import retains JSON/timestamps and rejects ordinary rounds.
+PASS SCSTDB standalone schema: no club/account copy, passwords, publish/score/approval lock, preserved import IDs/revisions/passwords, duplicate retry, no overwrite and sealed migration.
+PASS split routing: tournament requests use SCSTDB key/URL; original env/auth untouched; ordinary rounds and cross-club writes rejected.
+PASS separate SCSTDB browser: Group/Team/KO published to separate Scoreboard with ZERO server tournaments/sessions while old snapshot upload is stalled; match-only password, final score, approval, private password and immutable result.
+PASS explicit publish; new device reads master without writes; metadata-only unchanged reads; nested deltas; offline retention; nonconflicting merge; conflicting edits retained; unknown master protected; server deletion respected; Worker path/version guards; selected family only; actual header publication and 320/375/430px layout.
+PASS local recovery is explicit, durable and same-ID; no automatic recreation; backend shown; existing server records never overwritten.
+
+All five HTML shells: 95 inline scripts parsed. Assembled Worker matches its source handler. ZIP verified against SHA256SUMS.json. Tests use isolated fixtures; no production tournament or match rows were changed.

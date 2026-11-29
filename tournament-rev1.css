@@ -360,3 +360,13 @@ html:root body #scsTournamentContinue .scs-tmgr-tournament-open:is(:active,.scs-
 .scs-manual-result-actions>button{margin:0!important;width:100%}
 .scs-manual-result-row>input{appearance:textfield;-moz-appearance:textfield}
 .scs-manual-result-row>input::-webkit-inner-spin-button,.scs-manual-result-row>input::-webkit-outer-spin-button{-webkit-appearance:none;margin:0}
+
+/* Rev1 publish/refresh actions keep a readable title on narrow screens. */
+@media(max-width:520px){
+ :root{--scs-tournament-header-bottom:calc(env(safe-area-inset-top,0px) + 104px)}
+ #scsTournamentPersistentHeader{display:grid;grid-template-columns:44px minmax(0,1fr);column-gap:8px;row-gap:4px;min-height:104px;padding:8px 12px}
+ #scsTournamentPersistentHeader>strong{min-width:0}
+ #scsTournamentPersistentHeader>span{grid-column:1/-1;justify-content:flex-end;min-width:0;max-width:100%}
+ #scsTournamentPersistentHeader #scsTournamentHeaderSave,#scsTournamentPersistentHeader #scsTournamentHeaderSync{min-height:40px;font-size:13px;padding:8px 10px;white-space:normal;text-align:center}
+ #scsTournamentPersistentHeader button:active{filter:brightness(1.2)}
+}
