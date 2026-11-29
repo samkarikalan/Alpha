@@ -1,19 +1,40 @@
-Rev1 — Match court allocation sync fix
+Rev1 - Shared server master
 
-Upload tournament-local.js and sw.js over the current one-smart-sync release. Reopen/reload the app, then tap Sync to retry the retained match.
+DATABASE: Applied and verified on SCSTDB on 2026-11-29.
+Do not rerun the included reference SQL. The migration asserted that all
+existing tournament/session/match/password rows remained unchanged.
+Verified: 33 stored tournament records, 30 canonical records, 106 matches.
+Gold's original server record remains canonical with 7 teams / 21 fixtures.
+Duplicate records are retained, not deleted.
 
-No Worker deployment, SQL migration, new keys, server reset or app-data clearing is needed. This package does not deploy files automatically.
+DEPLOY IN THIS ORDER:
+1. Replace your existing Cloudflare Worker code with
+   deployment/SCS-Worker-match-sync.js and deploy.
+   Keep the existing keys, SCS_TOURNAMENT_DB=separate and
+   SCS_TOURNAMENT_WRITES_PAUSED=0. Do not create new keys or change databases.
+2. Upload the SIX JavaScript files at the ZIP root to your existing app
+   directory, replacing files with the same names. Keep repository paths.
+   Do not upload deployment/ or validation/ as app scripts.
+3. Reload/reopen Tournament on each device so it loads the new app.
 
-Fixed
-- Match publication uses the current parent event's physical court allocation when available, instead of stale court-session backup metadata.
-- Without a shared parent allocation, a live Court Center session keeps its explicit physical court list even if the bracket still has an automatically generated 1..count list.
-- Numeric court IDs saved as text are normalized to integers before transmission.
-- Session-only legacy fixtures can use the court count stored in the session's tournament state.
-- Existing durable failed publication jobs are repaired and saved before retry, including jobs whose event snapshot is no longer cached.
-- A Sync run retries an allocation-metadata error once after its server refresh, so the user does not have to choose a separate refresh command.
-- Truly unallocated or invalid courts are retained as Not done, with the court number and a reassignment instruction. The app never adds a court to an event just to force a match through.
-- Occupied-court guards, exact match identity, passwords, approval locks, independent match delivery and ordinary rounds are unchanged.
+BEHAVIOUR:
+- Initial publication creates or resolves one permanent server identity.
+- Published tournament changes are field edits with server version checks.
+  A stale device cannot replace the master with its full local snapshot.
+- Received changes refresh an open Tournament automatically, about every
+  four seconds while visible; reconnect and resume also catch up.
+- Local edits remain durable until acknowledged. Lost-response retries use
+  the same request ID. Independent edits merge; same-field conflicts stay
+  visible for review rather than silently overwriting another user's work.
+- Existing unversioned snapshot queues are retained in a local review
+  archive rather than blindly submitted. Keep server version is local-only.
+- Scoreboard still reads assigned matches only. Its rounds handling and
+  the server lock on approved results are unchanged.
+- One Sync button retains per-category Done / Not done status.
 
-The previous "Invalid allocated court" response comes from the Worker's request validation before any Supabase write. The update fixes the browser's publication metadata; it does not weaken that server check.
-
-Validation uses isolated browser/Worker/Postgres fixtures, including nonconsecutive physical courts 5 and 6, stale/empty session metadata, text IDs, count-only legacy sessions, repair of an old persisted failure without an event snapshot, a genuinely unallocated court, and preservation of approved results. The full lifecycle regression suite is also run. No production tournament, match or score is changed during tests.
+VERIFICATION:
+Full npm regression suite passed. Includes real Postgres-compatible SQL,
+actual Worker handlers, multiple browser devices, offline merge, lost
+receipts, permanent identities, legacy records, actual native Group UI,
+court authority, match password/final score/approval and ordinary rounds.
+Worker and app deployment are still required; they were not deployed here.

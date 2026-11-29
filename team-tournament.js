@@ -31,7 +31,7 @@ async function saveTeamTournamentNow(){
  }catch(err){if(indicator)indicator.textContent='⚠ '+(err?.message||'Server save failed; local copy retained.');}
  finally{teamSaveBusy=false;if(btn)btn.disabled=false;}
 }
-function load(){if(viewOnly)return;try{state=JSON.parse(localStorage.getItem(KEY))||state}catch(e){}state.clubs||=[];state.encounters||=[];state.courtCount||=1;state.serial||=0;state.matchesPerEncounter=[3,5,7,9].includes(Number(state.matchesPerEncounter))?Number(state.matchesPerEncounter):3}
+function load(){if(viewOnly)return;try{state=JSON.parse(localStorage.getItem(KEY))||state;window.SCSTournamentLocal?.activateView?.(state._scsCloudTournamentId,state._scsViewToken);}catch(e){}state.clubs||=[];state.encounters||=[];state.courtCount||=1;state.serial||=0;state.matchesPerEncounter=[3,5,7,9].includes(Number(state.matchesPerEncounter))?Number(state.matchesPerEncounter):3}
 const MAIN_KEY='scs_team_main_tournament_v1';
 let main=null, mainMode=false;
 let activeEventId=null;
@@ -128,8 +128,8 @@ function submitEvent(){if(viewOnly)return false;
 }
 async function openEvent(id){if(viewOnly)return false;
  const event=main?.events.find(e=>e.id===id);if(!event)return;
- let saved=null;
- if(event.cloudId&&typeof window.dbLoadTournamentById==='function'){
+ let saved=null;try{saved=await window.SCSTournamentLocal?.ensureEvent(main,{...event,format:'team'});}catch(error){alert(error.message);return false;}
+ if(!saved&&event.cloudId&&typeof window.dbLoadTournamentById==='function'){
   try{const row=await window.dbLoadTournamentById(event.cloudId);saved=row?.state||null;if(saved)saved._scsCloudTournamentId=row.id}catch(e){console.warn('Event load',e)}
  }
  if(!saved){try{saved=JSON.parse(localStorage.getItem('scs_team_event_'+id)||'null')}catch(_){}}
@@ -593,6 +593,15 @@ window.ScsApi.team=teamApi;
 window.ScsApi.matchCenter.team=matchCenter;
 window.ScsApi.players=window.ScsApi.players||{};
 
+
+function receiveMaster(row){
+ if(!row?.state)return false;const incoming=row.state,refs=[main?._scsCloudTournamentId,main?._scsClientTournamentId,main?.id].filter(Boolean);
+ if(incoming._scsMainTournament){if(![row.id,incoming._scsClientTournamentId,incoming.id].some(id=>refs.includes(id)))return false;main=JSON.parse(JSON.stringify(incoming));if(mainMode&&root()&&!root().hidden)render();return true;}
+ if(mainMode&&root()&&!root().hidden&&main?.events?.some(e=>String(e.id)===String(incoming._scsClientTournamentId))&&refs.includes(incoming._scsTeamMainId||incoming._scsParentTournamentId)){render();return true;}
+ if(row.format!=='team'||mainMode||!root()||root().hidden||!(row.id===state._scsCloudTournamentId||incoming._scsClientTournamentId===state._scsClientTournamentId))return false;
+ state=JSON.parse(JSON.stringify(incoming));render();return true;
+}
+teamApi.receiveMaster=receiveMaster;
 function receiveRemoteScores(row){if(mainMode||!row?.state||!(row.id===state._scsCloudTournamentId||row.state._scsClientTournamentId&&row.state._scsClientTournamentId===state._scsClientTournamentId))return false;if(!window.SCSTournamentScores?.merge('team',state,row.state))return false;localStorage.setItem(KEY,JSON.stringify(state));if(root()&&!root().hidden)render();return true;}
 teamApi.receiveRemoteScores=receiveRemoteScores;
 window.SCSTeamTournament=teamApi;

@@ -399,7 +399,8 @@ function _scsTournamentCloudIdKey(clubId, format) {
 }
 function _scsTournamentClientId(state) {
   if (!state._scsClientTournamentId) {
-    state._scsClientTournamentId = (typeof crypto !== 'undefined' && crypto.randomUUID)
+    state._scsClientTournamentId=state._scsGroupEventId||state._scsKoEventId||(state._scsMainTournament?state.id:null)||state._scsCloudTournamentId;
+    if(!state._scsClientTournamentId)state._scsClientTournamentId = (typeof crypto !== 'undefined' && crypto.randomUUID)
       ? crypto.randomUUID() : 'scs-' + Date.now() + '-' + Math.random().toString(36).slice(2);
   }
   return state._scsClientTournamentId;
@@ -596,6 +597,8 @@ async function dbLoadTournamentById(id) {
   return row;
 }
 
+function scsCacheDownloadedTournament(name,state){if(window.SCSTournamentLocal?.cacheServerState?.(name,state))return;localStorage.setItem(name,JSON.stringify(state));}
+
 // The knockout master is authoritative for event membership. Child rows hold
 // bracket details, but only event IDs present in the newest master snapshot are
 // hydrated. Historical/deleted child rows therefore remain recoverable without
@@ -626,9 +629,9 @@ async function dbLoadKnockoutTournamentFamily(masterId) {
     const state=JSON.parse(JSON.stringify(child.state));
     state._scsCloudTournamentId=child.id;state._scsEventFormat=event.format||'knockout';
     eventStates.push(state);
-    localStorage.setItem('scs_knockout_event_'+eventId,JSON.stringify(state));if(event.format==='group')localStorage.setItem('scs_group_event_'+eventId,JSON.stringify(state));
+    scsCacheDownloadedTournament('scs_knockout_event_'+eventId,state);if(event.format==='group')scsCacheDownloadedTournament('scs_group_event_'+eventId,state);
   }
-  localStorage.setItem('scs_knockout_multi_event_v1',JSON.stringify(master));
+  scsCacheDownloadedTournament('scs_knockout_multi_event_v1',master);
   localStorage.setItem(_scsTournamentCloudIdKey(club.id,'knockout'),masterRow.id);
   return {...masterRow,state:master,_scsEventStates:eventStates};
 }
@@ -662,9 +665,9 @@ async function dbLoadGroupTournamentFamily(masterId) {
     const childState=JSON.parse(JSON.stringify(child.state));
     childState._scsCloudTournamentId=child.id;childState._scsEventFormat=event.format||'group';
     eventStates.push(childState);
-    localStorage.setItem((event.format==='knockout'?'scs_knockout_event_':'scs_group_event_')+eventId,JSON.stringify(childState));
+    scsCacheDownloadedTournament((event.format==='knockout'?'scs_knockout_event_':'scs_group_event_')+eventId,childState);
   }
-  localStorage.setItem('scs_group_multi_event_v1',JSON.stringify(master));
+  scsCacheDownloadedTournament('scs_group_multi_event_v1',master);
   localStorage.setItem(_scsTournamentCloudIdKey(club.id,'group'),masterRow.id);
   return {...masterRow,state:master,_scsEventStates:eventStates};
 }
@@ -683,7 +686,7 @@ async function dbAdoptTournamentById(id) {
   const localKey=row.state._scsMainTournament
     ? (row.format==='group'?'scs_group_multi_event_v1':row.format==='team'?'scs_team_main_tournament_v1':'scs_knockout_multi_event_v1')
     : (row.format === 'team' ? 'scs_team_tournament_v1' : row.format === 'group' ? 'scs_group_tournament_ui_v1' : 'scs_knockout_tournament_v94');
-  localStorage.setItem(localKey,JSON.stringify(row.state));
+  scsCacheDownloadedTournament(localKey,row.state);
   return row;
 }
 

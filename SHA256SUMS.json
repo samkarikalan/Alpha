@@ -1,8 +1,20 @@
 {
-  "tournament-local.js": "e3c0da0212ea59f1554dec95c4a08a99017fe7d71920625f6751eac9f8b32a22",
-  "sw.js": "cab7f4108b7cc540f76aab36320448a970b13d59e201da7562574a8496b1222d",
-  "README.txt": "1489bb43db8474303706093d3a1fff811a449745f7c9c1d14e55859578979f62",
-  "validation/court-publication-allocation.cjs": "954b312cafdde410f21eeae76fa5562717b03ecbc297eeb953b3eee27dae69d8",
-  "validation/TEST-RESULTS.txt": "e3c9e499bc7cd3d18b2e0debee7863146d4d736514a0936ca6dbb6037dff874a",
-  "validation/MATCH-LIFECYCLE.md": "6bcb492f89826d5f4c95886cfd4ecf404ca03b0ac2881fd62f4465684e150e82"
+  "tournament-local.js": "1c7065c4be87483276eec3db68cbb0defbb5b58e70fe5ae66c3dca5573dfd425",
+  "supabase.js": "f5e87bfc27fb85d585c9b0c901efe7f9c332b4b7723c0c24c472a04d34338349",
+  "group-tournament.js": "684e76b1f796a56628a07ae91e3e15bc6ddc8d84e1a6d429ea31311510c2c051",
+  "tournament-bracket.js": "acc5e0c337e7df9038961f8097bcd77cf84819b8775a59dcfca06a03bd96c0d8",
+  "team-tournament.js": "74add2f12b9609ed9e861041b014db1c23385e5f3ec125f8bd916e27c69845b4",
+  "sw.js": "26b572234fcd1a85fcc6a29177989da6be94ac37a810ec00b0d258c8b5162e85",
+  "deployment/SCS-Worker-match-sync.js": "9962f55cd15e2e4584971df23b3b3118766b43063a4d9f67e630f21ad4a0642c",
+  "deployment/shared-master-verified.sql": "a66750fe1ab610a9779ca8db4bc6d86b2e673c2fc4589cf7b744bbf80cc53737",
+  "README.txt": "ffab72ab62aef54b992697a411d4f0613ce3d2c0d4cc99a3d00529b6e0fdaf47",
+  "validation/TEST-RESULTS.txt": "3345fe5bf7f4e414d7c23ac90486d042484cfa84ba80df391a3d95f1a7386cc9",
+  "validation/MATCH-LIFECYCLE.md": "6bcb492f89826d5f4c95886cfd4ecf404ca03b0ac2881fd62f4465684e150e82",
+  "validation/shared-master-sql.cjs": "638808a9bd1d123ee5bdbe779d9ab5e93a171ad9ff902def4cc1956864037fbd",
+  "validation/shared-master-browser.cjs": "283b885402063afab949db776fc9a45435e12be48753a83343c5bad317dc166c",
+  "validation/shared-master-native.cjs": "4ade947529f04bf9ebe06de4f4c735b62614dc2292136f319d85294efcccb328",
+  "validation/shared-master-legacy.cjs": "b747999d32b22600c8f06886292b09224077b03cdc8720f07bc6bc53fad6bd13",
+  "validation/shared-court-authority.cjs": "9d3c2f27b96a15f4affd3476f09691bd21fc3f2885e06b8a24625d835043d86c",
+  "validation/shared-fixture.cjs": "8dffe647f1e31195a9046fb5e09b94f0ea35fca7d45c9c74e038f49b6115088b",
+  "validation/package.json": "2264d1131fbd95bd7c00b1027407177c8f14477a7fee9704d20dd5cca78dd144"
 }
