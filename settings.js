@@ -2163,7 +2163,7 @@ function scsTournamentPlayersMenuClose(){
 }
 function scsTournamentPlayersMenuFilter(){
   const q=(document.getElementById('scsTPlayersClubSearch')?.value||'').trim().toLocaleLowerCase();
-  document.querySelectorAll('#scsTPlayersFilterPills .scs-tplayer-filter-pill').forEach(b=>{
+  Array.from(document.getElementById('scsTPlayersFilterPills')?.children||[]).forEach(b=>{
     b.hidden=!b.dataset.clubName.toLocaleLowerCase().includes(q);
   });
 }
@@ -2184,7 +2184,14 @@ function scsTournamentPlayersRenderFilters(){
     b.append(dot,name);
     b.setAttribute('aria-pressed',String(o.value===choice.value));
     b.onclick=()=>{scsTournamentPlayersFilterSelect(o.value);scsTournamentPlayersMenuClose()};
-    host.appendChild(b);
+    if(o.value&&_scsTournamentClubs.some(c=>String(c.id)===o.value)){
+      const row=document.createElement('div');row.className='scs-tplayer-club-row';row.dataset.clubName=o.textContent;
+      const menu=document.createElement('details');menu.className='scs-tplayer-club-actions';
+      const toggle=document.createElement('summary');toggle.textContent='⋯';toggle.setAttribute('aria-label','Manage '+o.textContent);menu.append(toggle);
+      const actions=document.createElement('div');
+      for(const [action,label] of [['rename','Rename'],['remove','Remove club and players']]){const control=document.createElement('button');control.type='button';control.textContent=label;control.onclick=()=>{menu.open=false;scsTournamentClubManage(o.value,action);};actions.append(control);}
+      menu.append(actions);row.append(b,menu);host.append(row);
+    }else host.appendChild(b);
   });
   scsTournamentPlayersMenuFilter();
 }
@@ -2313,4 +2320,30 @@ async function scsTournamentPlayersListDelete(id){
   const p=_scsTournamentRoster.find(x=>String(x.id)===String(id));if(!p)return;
   if(!confirm('Delete '+p.displayName+' from '+p.clubName+'?'))return;
   try{await sbDelete('memberships','id=eq.'+encodeURIComponent(p.id));await scsTournamentPlayersListLoad()}catch(e){alert(e.message||String(e))}
+}
+
+// Sub-club roster administration. Global player identities are never deleted here.
+var _scsTournamentClubBusy=false;
+async function scsTournamentClubManage(id,action){
+ if(_scsTournamentClubBusy)return;
+ const club=_scsTournamentClubs.find(c=>String(c.id)===String(id)),parent=_scsTournamentMainClub;
+ if(!club||!parent||String(club.id)===String(parent.id))return;
+ let name;
+ if(action==='rename'){name=prompt('Rename '+club.name,club.name);if(name===null)return;name=name.trim();if(!name||name.length>80){alert('Enter a club name of 1 to 80 characters.');return;}if(_scsTournamentClubs.some(c=>String(c.id)!==String(id)&&c.name.trim().toLocaleLowerCase()===name.toLocaleLowerCase())){alert('A club with this name already exists.');return;}if(name===club.name)return;}
+ _scsTournamentClubBusy=true;
+ const host=document.getElementById('scsTPlayersFilterPills');host?.setAttribute('aria-busy','true');
+ let notice=document.getElementById('scsTPlayersClubStatus');if(!notice&&host){notice=document.createElement('p');notice.id='scsTPlayersClubStatus';notice.setAttribute('role','status');host.after(notice);}if(notice)notice.textContent=action==='remove'?'Checking club players…':'Saving club name…';
+ try{
+  if(action==='remove'){const members=await sbGet('memberships','club_id=eq.'+encodeURIComponent(id)+'&select=id');const count=members?.length||0;if(!confirm('Remove '+club.name+' and '+(count>=1000?'all its (at least '+count+')':count)+' player roster entries? Player accounts and memberships in other clubs are kept. Existing tournament draws and results are kept.')){if(notice)notice.textContent='';return;}}
+  const body={parentId:parent.id,clubId:id,action,name,userAccountId:typeof authGetUser==='function'?authGetUser()?.id:null,sessionToken:typeof _getLocalToken==='function'?_getLocalToken():null};
+  if(notice)notice.textContent=action==='remove'?'Removing club and its roster entries…':'Saving club name…';
+  let response=await _sbFetch(WORKER_URL+'/tournament/roster-club',body),result=await response.json().catch(()=>({}));
+  if(result.code==='ADMIN_REQUIRED'){const password=prompt('Enter the main club administrator password to '+(action==='rename'?'rename':'remove')+' this club.');if(!password){if(notice)notice.textContent='Club unchanged.';return;}response=await _sbFetch(WORKER_URL+'/tournament/roster-club',{...body,adminPassword:password});result=await response.json().catch(()=>({}));}
+  if(!response.ok)throw Error(response.status===404?'Update the Worker to enable club management.':result.error||'Could not change this club. Please retry.');
+  const choice=document.getElementById('scsTPlayersSubclub');if(action==='remove'&&choice?.value===String(id))choice.value='';
+  if(typeof getMyClub==='function'&&String(getMyClub()?.id)===String(id)&&typeof setMyClub==='function')setMyClub(action==='remove'?parent.id:id,action==='remove'?parent.name:result.name);
+  await scsTournamentPlayersListOpen(false);
+  if(notice)notice.textContent=action==='remove'?'Club removed · '+Number(result.removedMemberships||0)+' player roster entries removed.':'Club renamed to '+result.name+'.';
+ }catch(error){if(notice)notice.textContent=error.message||'Club change failed. Please retry.';}
+ finally{_scsTournamentClubBusy=false;host?.removeAttribute('aria-busy');}
 }
