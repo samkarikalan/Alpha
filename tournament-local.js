@@ -26,32 +26,58 @@ async function ready(forScope,allowChanged=false){const s=forScope||scope();if(!
 function notify(){window.dispatchEvent(new CustomEvent('scs-tournament-sync-status'));queueMicrotask(renderStatus);}
 function schedule(){clearTimeout(timer);timer=setTimeout(()=>sync({background:true}).catch(()=>{}),450);}
 const matchTables=new Set(['match_publications','match_passwords','match_scores','match_actions']);let matchFlight=null;
+
+// Session backups do not own event court allocations. Resolve the current
+// parent/event metadata without fetching tournament snapshots from Scoreboard.
+function publicationAllocation(s,publication,fallback){
+ const number=v=>typeof v==='number'?v:typeof v==='string'&&/^\d+$/.test(v.trim())?Number(v):NaN;
+ const eventRecord=records.get(key(s,'tournaments',publication.tournamentId)),state=eventRecord&&!eventRecord.deleted?eventRecord.row.state:fallback;
+ const refs=[publication.parentKey,state?._scsParentTournamentId,state?._scsKoMainId,state?._scsTeamMainId].filter(Boolean),parent=[...records.values()].find(r=>r.scope===s.key&&r.table==='tournaments'&&!r.deleted&&r.row.state?._scsMainTournament&&[r.row.id,r.row.state.id,r.row.state._scsClientTournamentId].some(id=>id&&refs.includes(id)));
+ const eventIds=[state?._scsCourtPoolEventId,state?._scsGroupEventId,state?._scsKoEventId,state?._scsClientTournamentId,publication.event?._scsGroupEventId,publication.event?._scsKoEventId,publication.event?._scsClientTournamentId,publication.tournamentId].filter(Boolean);
+ let numbers;for(const id of eventIds)if(Object.hasOwn(parent?.row.state?.courtAllocations||{},id)){numbers=parent.row.state.courtAllocations[id];break;}
+ if(numbers===undefined){
+  // A live Court Center session may use physical courts while its bracket
+  // still has an auto-generated 1..count list. Keep its explicit allocation
+  // unless the shared parent has a real allocation for this event.
+  if(Array.isArray(fallback?.courtNumbers)&&fallback.courtNumbers.length)numbers=fallback.courtNumbers;
+  else if(publication.sourceSessionId&&Array.isArray(publication.courtNumbers)&&publication.courtNumbers.map(number).includes(number(publication.court)))numbers=publication.courtNumbers;
+  else if(Array.isArray(state?.courtNumbers))numbers=state.courtNumbers;
+  else if(state){const count=number(state.courtCount??state.numCourts);if(Number.isInteger(count)&&count>=0&&count<=64)numbers=Array.from({length:count},(_,i)=>i+1);}
+ }
+ if(numbers===undefined)numbers=publication.courtNumbers;
+ return {...clone(publication),court:number(publication.court),courtNumbers:Array.isArray(numbers)?[...new Set(numbers.map(number))]:numbers};
+}
+function validatePublicationCourt(publication){const court=publication.court,numbers=publication.courtNumbers;if(!Number.isInteger(court)||court<1||court>64||!Array.isArray(numbers)||numbers.some(n=>!Number.isInteger(n)||n<1||n>64)||!numbers.includes(court)){const error=Error(Number.isInteger(court)?'Court '+court+' is not allocated to this event. Reassign this match to an allocated court, then tap Sync.':'This match has no valid court. Assign it to an event court, then tap Sync.');error.code='INVALID_COURT_ALLOCATION';throw error;}}
+async function repairPublicationAllocations(s){
+ for(const record of [...records.values()]){if(record.scope!==s.key||record.table!=='match_publications'||!record.pending||!record.row.publication)continue;const publication=publicationAllocation(s,record.row.publication);if(!sameSyncPayload(publication,record.row.publication))await enqueue(s,'match_publications',{...clone(record.row),publication});}
+}
+
 function publicationJobs(s,table,row){
  if(window.SCSSportContext?.appModule==='scoreboard'||!['tournaments','sessions'].includes(table))return [];
- const sources=table==='sessions'?(row.rounds_data||[]).filter(r=>r.tournament).map(r=>({state:r.tournament,eventId:r.tournament._scsCloudTournamentId,format:'knockout',games:r.games||[],sessionId:row.id,numbers:r.tournament.courtNumbers||Array.from({length:r.numCourts||0},(_,i)=>i+1)})):[{state:row.state,eventId:row.id,format:row.format,games:row.format==='team'?(row.state?.encounters||[]).flatMap(e=>e.matches||[]):row.state?.matches||[],numbers:row.state?.courtNumbers||Array.from({length:row.state?.courtCount||row.state?.numCourts||0},(_,i)=>i+1)}];const result=[];
+ const sources=table==='sessions'?(row.rounds_data||[]).filter(r=>r.tournament).map(r=>({state:r.tournament,eventId:r.tournament._scsCloudTournamentId,format:'knockout',games:r.games||[],sessionId:row.id,numbers:r.tournament.courtNumbers||Array.from({length:r.tournament.courtCount??r.tournament.numCourts??r.numCourts??0},(_,i)=>i+1)})):[{state:row.state,eventId:row.id,format:row.format,games:row.format==='team'?(row.state?.encounters||[]).flatMap(e=>e.matches||[]):row.state?.matches||[],numbers:row.state?.courtNumbers||Array.from({length:row.state?.courtCount||row.state?.numCourts||0},(_,i)=>i+1)}];const result=[];
  for(const source of sources){const state=source.state;if(!state||state._scsMainTournament||!(/^[0-9a-f-]{36}$/i.test(source.eventId||'')))continue;
  const parentRef=state._scsParentTournamentId||state._scsKoMainId||state._scsTeamMainId||source.eventId,parent=[...records.values()].find(r=>r.scope===s.key&&r.table==='tournaments'&&r.row.state?._scsMainTournament&&[r.row.id,r.row.state.id,r.row.state._scsClientTournamentId].includes(parentRef)),parentKey=parent?.row.id||parentRef;
  for(const game of source.games){if(!game.court||game.status==='approved'||game.court_center_status==='approved')continue;
  const pairs=table==='sessions'?[game.pair1,game.pair2]:source.format==='group'?[state.assignments?.[game.a],state.assignments?.[game.b]]:game.pairs;if(!pairs?.every(p=>Array.isArray(p)&&p.length===2))continue;
  const matchKey=String(table==='sessions'?game.tournament_match:game.id),metadata={title:state.title||row.title||'Tournament',format:source.format,sport:state.sport||state.scoringRules?.sport,scoringRules:game.scoringRules||state.scoringRules};for(const field of ['_scsClientTournamentId','_scsGroupEventId','_scsKoEventId','_scsGroupKnockoutStage'])if(state[field]!==undefined)metadata[field]=state[field];
  const publication={tournamentId:source.eventId,matchKey,parentKey,event:metadata,pair1:pairs[0],pair2:pairs[1],court:Number(game.court),courtNumbers:source.numbers,started:game.status==='playing'||game.score_status==='scoring'||!!game.started_at||!!game.startedAt,startedAt:game.started_at||game.startedAt,ccid:game.ccid,sourceSessionId:source.sessionId,assignmentRevision:Number(game.assignmentRevision??game.assignment_revision)||0};
- result.push({id:source.eventId+'|'+matchKey,title:metadata.title+' · Match '+matchKey,publication});
+ result.push({id:source.eventId+'|'+matchKey,title:metadata.title+' · Match '+matchKey,publication:publicationAllocation(s,publication,state)});
  }}return result;
 }
 async function queuePublications(s,table,row){for(const value of publicationJobs(s,table,row))await enqueue(s,'match_publications',value);}
 async function recoverMatchPublications(s){const snapshots=[...records.values()].filter(r=>r.scope===s.key&&!r.deleted&&['tournaments','sessions'].includes(r.table));for(const record of snapshots)await queuePublications(s,record.table,record.row);}
 async function saveMatchPassword(event,matchKey,password){const s=scope();if(!s)throw Error('Sign in to set a match password.');await ready(s);if(!/^[0-9a-f-]{36}$/i.test(event||''))throw Error('The local match identity is not ready. Reopen the event.');await enqueue(s,'match_passwords',{id:event+'|'+matchKey,tournamentId:event,matchKey,password,title:'Match '+matchKey+' · Scoring password'});return confirmRecord('match_passwords',event+'|'+matchKey);}
 async function sendIndependentMatch(job){
- if(job.table==='match_publications'){const result=await SCSLiveMatches.publish(job.row.publication,job.revision);if(result.club_id!==job.owner.clubId)throw Error('Match publication returned a different club.');return clone(job.row);}
+ if(job.table==='match_publications'){validatePublicationCourt(job.row.publication);const result=await SCSLiveMatches.publish(job.row.publication,job.revision);if(result.club_id!==job.owner.clubId)throw Error('Match publication returned a different club.');return clone(job.row);}
  if(job.table==='match_passwords'){await SCSLiveMatches.password('set',job.row.tournamentId,job.row.matchKey,job.row.password);return clone(job.row);}
  return sendLiveScoreJob(job);
 }
 async function syncMatches(options={}){
  await ready();const s=scope();if(!s||navigator.onLine===false)return false;
  if(matchFlight){await matchFlight.catch(()=>false);if(!options.afterFlight)return syncMatches({...options,afterFlight:true});return ![...records.values()].some(r=>r.scope===s.key&&matchTables.has(r.table)&&r.pending);}
- matchFlight=(async()=>{if(window.SCSSportContext?.appModule!=='scoreboard')await recoverMatchPublications(s);const jobs=(await all('jobs')).filter(j=>j.scope===s.key&&matchTables.has(j.table)&&(!options.targetKey||j.key===options.targetKey)&&(!options.allowedKeys||options.allowedKeys.includes(j.key))).sort((a,b)=>Number(b.table==='match_passwords')-Number(a.table==='match_passwords')||Number(b.table==='match_publications')-Number(a.table==='match_publications')||a.created-b.created);
+ matchFlight=(async()=>{if(window.SCSSportContext?.appModule!=='scoreboard'){await recoverMatchPublications(s);await repairPublicationAllocations(s);}const jobs=(await all('jobs')).filter(j=>j.scope===s.key&&matchTables.has(j.table)&&(!options.targetKey||j.key===options.targetKey)&&(!options.allowedKeys||options.allowedKeys.includes(j.key))).sort((a,b)=>Number(b.table==='match_passwords')-Number(a.table==='match_passwords')||Number(b.table==='match_publications')-Number(a.table==='match_publications')||a.created-b.created);
  for(const job of jobs){assertScope(s);const current=records.get(job.key);if(current?.revision!==job.revision)continue;if(current.blocked&&!options.interactive)continue;job.row=clone(current.row);job.base=clone(current.base);
- try{await acknowledge(job,await sendIndependentMatch(job));}catch(error){const record=records.get(job.key);if(record?.revision===job.revision){record.error=error.message;record.errorCode=error.code;record.blocked=['AUTH','SCORING_PASSWORD_REQUIRED','MATCH_APPROVED','MATCH_CHANGED','COURT_OCCUPIED','23514','22P02'].includes(error.code);await transaction(['records','jobs'],tx=>{tx.objectStore('records').put(record);const req=tx.objectStore('jobs').get(job.key);req.onsuccess=()=>{if(req.result?.revision===job.revision)tx.objectStore('jobs').put({...req.result,error:record.error,blocked:record.blocked});};});}notify();if(error.code==='AUTH'||navigator.onLine===false)break;}
+ try{await acknowledge(job,await sendIndependentMatch(job));}catch(error){const record=records.get(job.key);if(record?.revision===job.revision){record.error=error.message;record.errorCode=error.code;record.blocked=['AUTH','SCORING_PASSWORD_REQUIRED','MATCH_APPROVED','MATCH_CHANGED','COURT_OCCUPIED','INVALID_COURT_ALLOCATION','23514','22P02'].includes(error.code);await transaction(['records','jobs'],tx=>{tx.objectStore('records').put(record);const req=tx.objectStore('jobs').get(job.key);req.onsuccess=()=>{if(req.result?.revision===job.revision)tx.objectStore('jobs').put({...req.result,error:record.error,blocked:record.blocked});};});}notify();if(error.code==='AUTH'||navigator.onLine===false)break;}
  }
  return ![...records.values()].some(r=>r.scope===s.key&&matchTables.has(r.table)&&r.pending&&(!options.targetKey||r.key===options.targetKey));
  })().finally(()=>{matchFlight=null;notify();retryPendingChanges();});notify();return matchFlight;
@@ -354,7 +380,7 @@ async function restoreLocalTournament(recordKey){
 }
 
 let smartFlight=null;const syncReports=new Map();
-function syncIssue(error,code){const value=String(error||'');if(code==='COURT_OCCUPIED'||/unique constraint.*scs_live_match_court|duplicate key.*court/i.test(value))return 'Court occupied. Finish, approve or move its match first.';if(/only free event courts|active matches first/i.test(value))return 'Court is busy. Finish or move its active match before reducing courts.';if(/(removed|missing).*server/i.test(value))return 'Not uploaded: this tournament is missing from the server. Your local copy is safe; review it under Details.';return value||'Saved on this device. Sending has not been confirmed.';}
+function syncIssue(error,code){const value=String(error||'');if(/Invalid allocated court/i.test(value))return 'Saved court details need refreshing. Tap Sync to retry with the event’s current courts.';if(code==='COURT_OCCUPIED'||/unique constraint.*scs_live_match_court|duplicate key.*court/i.test(value))return 'Court occupied. Finish, approve or move its match first.';if(/only free event courts|active matches first/i.test(value))return 'Court is busy. Finish or move its active match before reducing courts.';if(/(removed|missing).*server/i.test(value))return 'Not uploaded: this tournament is missing from the server. Your local copy is safe; review it under Details.';return value||'Saved on this device. Sending has not been confirmed.';}
 function syncOverview(s,id){
  const work=openedRecords(s,id),courts=openedCourtActions(s,id),group=(name,test)=>{const rows=work.filter(test),pending=rows.filter(r=>r.pending||r.draft||r.localError);return {name,status:pending.length?'waiting':'ready',detail:pending.length?pending.length+' change'+(pending.length===1?'':'s')+' saved on this device.':'No unsent changes.',issues:pending.map(r=>({label:r.row.title||r.row.publication?.event?.title||'Saved change',message:r.draft?'Local draft. Sync will publish it.':syncIssue(r.localError||r.error,r.errorCode)}))};};
  return {server:{name:'Server',status:'ready',detail:'Sync checks the latest server copy.',issues:[]},tournament:group('Tournament',r=>!matchTables.has(r.table)),matches:group('Scoreboard matches',r=>matchTables.has(r.table)),courts:{name:'Court settings',status:courts.length?'waiting':'ready',detail:courts.length?courts.length+' court change'+(courts.length===1?'':'s')+' not confirmed.':'No unsent changes.',issues:courts.map(a=>({label:'Court settings',message:syncIssue(a.error)}))}};
@@ -380,6 +406,11 @@ async function smartSync(options={}){
    await syncSnapshots({interactive:true,allowedKeys:openedRecords(s,id).map(r=>r.key),courtKeys:openedCourtActions(s,id).map(a=>a.key)});
   }catch(e){failures.tournament=e.message;}
   await matchTask;assertScope(s);
+  // An initial attempt may precede the parent metadata download. Retry this
+  // specific metadata error once against the now-refreshed allocation.
+  if(report.steps.server.status==='done'&&openedRecords(s,id).some(r=>r.table==='match_publications'&&r.pending&&(r.errorCode==='INVALID_COURT_ALLOCATION'||/Invalid allocated court/i.test(r.error||'')))){
+   try{await syncMatches({interactive:true,allowedKeys:openedRecords(s,id).map(r=>r.key)});if(window.SCSLiveMatches?.refresh&&await SCSLiveMatches.enabled())await SCSLiveMatches.refresh(true);delete failures.matches;}catch(e){failures.matches=e.message;}
+  }
   const final=syncOverview(s,id);
   for(const name of ['tournament','matches','courts']){
    const step=final[name];if(step.status==='waiting'||failures[name]){step.status='waiting';step.detail=failures[name]?syncIssue(failures[name]):step.detail;}else{step.status='done';const completed=before.filter(r=>(name==='matches'?r.match:name==='tournament'?!r.match:false)&&!records.get(r.key)?.pending).length;step.detail=name==='courts'?initial.courts.status==='waiting'?'Court changes confirmed by server.':'Court settings are up to date.':completed?completed+' change'+(completed===1?'':'s')+' confirmed by server.':name==='matches'?'Matches checked; no unsent changes.':'Tournament is up to date.';}
