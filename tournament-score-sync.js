@@ -31,7 +31,7 @@ async function score(match,payload,winner,finish){const rows=await refresh();con
 async function publish(publication,requestId){if(!await enabled()||!directPublication)throw Error('Deploy the independent-match Worker before publishing matches.');const response=await request({action:'publish',tournamentId:publication.tournamentId,matchKey:publication.matchKey,publication,requestId});const row=response.match;if(!row?.id||row.tournament_id!==publication.tournamentId||String(row.match_key)!==String(publication.matchKey)||!['assigned','playing','submitted','approved'].includes(row.status)&&!(row.status==='pending'&&Number(row.data.assignment_revision||0)>Number(publication.assignmentRevision||0)))throw Error('The server did not confirm match publication.');context().rows.set(row.id,row);await window.SCSTournamentLocal?.ingestLiveMatches?.([...context().rows.values()]);return row;}
 async function password(mode,tournamentId,matchKey,password){if(!await enabled()||!directPublication)throw Error('Deploy the independent-match Worker before managing match passwords.');return request({action:'password',mode,tournamentId,matchKey:String(matchKey),password});}
 function values(){try{return [...context().rows.values()];}catch(_){return [];}}
-window.SCSLiveMatches={enabled,refresh,find,apply,overlay,data,list,score,values,scorePayload,resolveScoreMatch,submittedMatch,publish,password};
+window.SCSLiveMatches={backendInfo:()=>request({action:'capabilities'}),enabled,refresh,find,apply,overlay,data,list,score,values,scorePayload,resolveScoreMatch,submittedMatch,publish,password};
 })();
 
 /* V950: discover and score club tournament events without device-local state. */
