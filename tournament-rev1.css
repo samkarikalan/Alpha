@@ -335,3 +335,9 @@ html:root body #scsTournamentContinue .scs-tmgr-tournament-open:is(:active,.scs-
 .scs-tplayer-club-actions :focus-visible{outline:3px solid #a2a3ff;outline-offset:2px}
 #scsTPlayersClubStatus{padding:10px;color:#d9daf7;font-size:14px;line-height:1.5}
 #scsTPlayersFilterPills[aria-busy="true"] .scs-tplayer-club-actions{pointer-events:none;opacity:.6}
+.scs-court-guidance{padding:12px 14px;margin:10px 0 16px;border:1px solid #547f9e;border-radius:11px;background:#14334d;color:#d6e7f6;line-height:1.5;font-size:14px}
+.scs-court-guidance>p{margin:0}
+.scs-court-guidance>button{min-height:44px;margin:10px 0 0;padding:9px 15px;border:1px solid #70bedb;border-radius:9px;background:#245f95;color:#fff;font:inherit;font-weight:700}
+.scs-tm-court-picker button:disabled{opacity:.4;cursor:default}
+.scs-event-start-guidance{padding:12px 14px;margin:12px 0;border:1px solid #c6a469;border-radius:10px;background:#403a2a;color:#f6e6c9;line-height:1.5}
+.scs-event-start-guidance>p{margin:7px 0 0}
