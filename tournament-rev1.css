@@ -370,3 +370,33 @@ html:root body #scsTournamentContinue .scs-tmgr-tournament-open:is(:active,.scs-
  #scsTournamentPersistentHeader #scsTournamentHeaderSave,#scsTournamentPersistentHeader #scsTournamentHeaderSync{min-height:40px;font-size:13px;padding:8px 10px;white-space:normal;text-align:center}
  #scsTournamentPersistentHeader button:active{filter:brightness(1.2)}
 }
+
+/* One primary Sync action with an explicit result for each part. */
+.scs-smart-sync{padding:22px!important;color:var(--text,#eff6ff)}
+.scs-smart-sync-head{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:14px}
+.scs-smart-sync-head h3{margin:0!important;font-size:23px}
+.scs-smart-sync-head>button{min-height:44px;padding:8px 12px;border:1px solid #718ba6;border-radius:10px;background:transparent;color:inherit;font:inherit;cursor:pointer}
+.scs-smart-sync>p{line-height:1.5;overflow-wrap:anywhere}
+.scs-smart-sync-hint{color:var(--muted,#b7cadf);font-size:15px}
+.scs-smart-sync-primary{display:block;width:100%;min-height:50px;margin:18px 0;padding:12px 18px;border:1px solid #7fbce9;border-radius:12px;background:#2468bb;color:#fff;font:700 17px system-ui;cursor:pointer;touch-action:manipulation}
+.scs-smart-sync-primary:active{filter:brightness(1.2)}
+.scs-smart-sync-primary:disabled{opacity:.65;cursor:wait}
+.scs-smart-sync-results{display:grid;gap:12px}
+.scs-smart-sync-result{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px 12px;padding:15px;border:1px solid #526f89;border-radius:12px;background:#102d45;min-width:0}
+.scs-smart-sync-result strong{font-size:16px;overflow-wrap:anywhere}
+.scs-smart-sync-result>span{font-size:12px;font-weight:700;align-self:start;border:1px solid currentColor;border-radius:20px;padding:3px 8px;white-space:nowrap;color:#b9cde2}
+.scs-smart-sync-result[data-state=done]>span{color:#75e1b3}
+.scs-smart-sync-result[data-state=waiting]>span{color:#ffd482}
+.scs-smart-sync-result p{grid-column:1/-1;margin:0!important;font-size:14px;line-height:1.5;color:#c5d5e5;overflow-wrap:anywhere}
+.scs-smart-sync-result .scs-smart-sync-issue{padding-top:8px;border-top:1px solid #3b5670;color:#ffe2ab}
+.scs-smart-sync details{margin-top:20px;border-top:1px solid #49647c;padding-top:10px}
+.scs-smart-sync summary{padding:10px 0;cursor:pointer;min-height:24px;color:#b7cadf}
+.scs-smart-sync details p{font-size:14px;line-height:1.5;color:#b7cadf}
+.scs-smart-sync details button{display:block;width:100%;min-height:44px;margin:10px 0;padding:10px;border:1px solid #6685a3;border-radius:10px;background:transparent;color:inherit;font:inherit;cursor:pointer}
+@media(max-width:520px){
+ #scsTournamentPersistentHeader{display:flex;min-height:60px;gap:8px}
+ #scsTournamentPersistentHeader>span{width:auto;flex:0 0 auto}
+ #scsTournamentPersistentHeader>strong{flex:1}
+ :root{--scs-tournament-header-bottom:calc(env(safe-area-inset-top,0px) + 60px)}
+ .scs-smart-sync{padding:18px!important}
+}

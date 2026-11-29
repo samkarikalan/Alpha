@@ -1,15 +1,14 @@
 {
-  "tournament-local.js": "374af42f00d9076465463360c5a698876ce92d0b76d8e4befc43273b25b32be3",
-  "tournament-rev1.css": "c5e5acbd494f0907e1b96d6c7186b25bcd440991bcacc772d15ab7f23b882853",
-  "sw.js": "685e6c9892aaa580e8599b3926221394a91db485df2d563987e893474f0fc209",
-  "index.html": "80252552c40376b704dc1fcf70cfb75702770d5baa95db26d4dc1dd23a0280b0",
-  "badminton/index.html": "3dba3b8820e6a5e5f84eec8a1828bc028852edd20b66b7687a27894f9867a6ed",
-  "pickleball/index.html": "735e71b904c41b352ca9590f3ae890456aad7505b5243323764c448aff325f74",
-  "scoreboard/index.html": "34817c41b1a87d4bd39c57a4ff4ab8e0aa2029e7b0139e9d904d2e24fe742a37",
-  "tournaments/index.html": "9320049f445d5c91a6bf859f898b914a8838d9ea855dc242eb875ee7b920b819",
-  "deployment/SCS-Worker-match-sync.js": "c27e7b666c4504ab3db9f17d12192d23ef513d3aa0d3909d9aa3fb872bb04f5f",
-  "README-DEPLOY-FIRST.txt": "0cd9f5b02dd7cac5f4afde7a3091af8ef2751b85fd5685df5acf3dfed3698036",
-  "validation/server-master.cjs": "ca3b5dda10c1bbf97b516209d30c5655d18dca3772f24c3b5424f589591771c3",
-  "validation/MATCH-LIFECYCLE.md": "57a949ac8041eb31952100d4578cd1525bdc669999bc9c6fd77d89c9aace17a3",
-  "validation/TEST-RESULTS.txt": "10ea704a997f4439ea1d2c6bb7e9e0c9f8c7e523a2c6b910b40afce07dee6a53"
+  "tournament-local.js": "f721c4d9712c33557f6c9a11c42fb054da4647f998a954ee90b1a6ce8f46aab5",
+  "tournament-rev1.css": "1312bacf488ec845390bf00afb697b2462b3d31b20ce1012aa4765d1bae749c6",
+  "sw.js": "c21212cad1665cd272b325f826ef17560bd597d965bfb5fa96a9e95103e35d4d",
+  "index.html": "b75fcea329fbd6826e0627f88a3b08c36e55fdd3e5d236d1f69319e904f1d010",
+  "badminton/index.html": "28351fb42a00f4a47427be6660b1d619333d059c53cbee27379b12c21e12dbfb",
+  "pickleball/index.html": "1205257696787fc7f8f05e77c02278f72d26a3063deba808c0accac0cab63e88",
+  "scoreboard/index.html": "dc27797df83dea45b8d8d7f07b2931766ad29ebb9e84176203079bbd3919a57b",
+  "tournaments/index.html": "087c19f0aa8b8b7dd07429d60034896fe2217cb24790798b2f6508aea7921340",
+  "README.txt": "4a572753a2fd042f74988a341231c6c3e4b82deff4f6c657985f9011909847c8",
+  "validation/smart-sync.cjs": "a60a225639c81cedeec0baf5450532609fdda96c09311a6fc6228dbc5db6abb1",
+  "validation/MATCH-LIFECYCLE.md": "27ee5c5c47a2354210603f0d3ee360f3bd1a67d1fa2ae9fddcbc5c90ba5644d8",
+  "validation/TEST-RESULTS.txt": "0a86abc16344a99ea01d1a397d39824aa0ff19d8d259f0937e18ec83f4e167ab"
 }
