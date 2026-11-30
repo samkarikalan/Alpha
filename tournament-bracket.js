@@ -1719,6 +1719,9 @@ async function assign(id,flow){if(readonly)return false;
 function cancelCourtSelection(){SCSCourtAssignmentPopup.close();if(draw){draw.assigningMatch=0;render()}}
 function quickAssign(id){if(!SCSEventCourtPool.ready(root))return false;if(!draw||!draw.live)return false;if(readonly)return false;var cc=window.SCSCourtCenter,info=matchInfo(id);if(!cc||!info){alert('Tournament courts unavailable.');return}var free=cc.freeCourts?cc.freeCourts():[];draw.assigningMatch=Number(id);if(free.length===1){selectAssignmentCourt(free[0]);return}render()}
 async function selectAssignmentCourt(court){if(!draw||!draw.live)return false;if(readonly)return false;
+ var assigningDraw=draw,assigningId=draw.assigningMatch;
+ try{await SCSEventCourtPool.verifyAssignment(root,court);}catch(error){alert(error.message||'Could not confirm this court.');return false;}
+ if(draw!==assigningDraw||draw.assigningMatch!==assigningId||readonly)return false;
  var unavailable=SCSTournamentOrder.check(draw,draw.assigningMatch);if(unavailable){alert(unavailable);return false;}
  if(!draw||!draw.assigningMatch)return;
  var id=Number(draw.assigningMatch),cc=window.SCSCourtCenter,state=cc.liveState(),games=state.games||[];

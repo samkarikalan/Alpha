@@ -590,6 +590,7 @@ function assignCourt(id,flow){
   saveScoringPassword:value=>window.scsMatchScoringPassword('set',cloudTournamentId,m.id,value),
   courts:groupCourtIds().map(n=>({number:n,occupied:matches.some(x=>x.court===n&&x.status!=='approved')})),
   onChoose:async n=>{
+   await SCSEventCourtPool.verifyAssignment(el(),n);
    if(viewOnly||!started)return false;
    if(SCSTournamentOrder.check(groupSchedulingState(),id)||!groupCourtIds().includes(n)||m.status!=='pending'||m.court||teamBusy(m.a)||teamBusy(m.b)||matches.some(x=>x.court===n&&x.status!=='approved'))return false;
    m.court=n;m.status='playing';m.scoringRules=JSON.parse(JSON.stringify(groupEventRules()));m.startedAt=Date.now();m.assignedOrder=++assignmentSerial;assigningMatch=null;save();render();if(flow?.afterAssign)await flow.afterAssign();return await SCSTournamentScores.publishAssignment({tournamentId:cloudTournamentId,matchKey:m.id});
