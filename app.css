@@ -35585,38 +35585,38 @@ html[data-theme="light"] .scs-startup-sports,body.light-mode .scs-startup-sports
 #orgSchedulingScreen .org-mode-panel-offline.scs-grouped-ready .scs-rg-launch>#sampleStartOfflineRound .org-start-arrow{justify-self:center!important;margin:0!important}
 
 /* V810: compact My Tournaments cards; other tournament screens are untouched. */
-:is(#scsTournamentContinue,#scsTournamentLive)>.scs-tmgr-card>.scs-tmgr-head{display:none!important}
-:is(#scsTournamentContinue,#scsTournamentLive) .scs-my-tournaments-club{margin:0 0 16px;color:#aebfd2;font-size:.88rem;line-height:1.4}
-:is(#scsTournamentContinue,#scsTournamentLive) .scs-tmgr-filters{display:grid;grid-template-columns:1fr 1fr;gap:0;padding:0;border:1px solid #52657e;border-radius:6px;overflow:hidden;margin:0 0 18px}
-:is(#scsTournamentContinue,#scsTournamentLive) .scs-tmgr-filters button{border:0;border-radius:5px;min-height:44px;background:#17243a;color:#d4deea;font:inherit;font-weight:650;font-size:.95rem}
-:is(#scsTournamentContinue,#scsTournamentLive) .scs-tmgr-filters button.is-active{background:#2563eb;color:white}
-:is(#scsTournamentContinue,#scsTournamentLive)>.scs-tmgr-card>.scs-tmgr-new-tournament{min-height:48px;margin:0 0 16px;border-radius:6px;font:inherit;font-weight:750;background:#2563eb;border-color:#497ded;box-sizing:border-box}
-:is(#scsTournamentContinue,#scsTournamentLive)>.scs-tmgr-card>.scs-tmgr-new-tournament[hidden]{display:none!important}
-:is(#scsTournamentContinue,#scsTournamentLive) .scs-tmgr-tournament-list{gap:12px}
-:is(#scsTournamentContinue,#scsTournamentLive) article.scs-tmgr-tournament-card{display:block;position:relative;padding:12px 14px 0;border:1px solid #34465f;border-radius:8px;background:linear-gradient(120deg,#172438,#121d2e);box-sizing:border-box;color:#f4f7fb;overflow:visible}
-:is(#scsTournamentContinue,#scsTournamentLive) .scs-tm-card-top{display:flex;align-items:center;gap:8px;min-height:32px}
-:is(#scsTournamentContinue,#scsTournamentLive) .scs-tm-card-format{display:flex;align-items:center;gap:7px;flex:1;margin:0;color:#b7c7da;font-size:.74rem;font-weight:750;letter-spacing:.03em;line-height:1.3}
-:is(#scsTournamentContinue,#scsTournamentLive) .scs-tm-card-format>span{font-size:1.1rem}
-:is(#scsTournamentContinue,#scsTournamentLive) .scs-tm-status{padding:5px 8px;border-radius:5px;font-size:.72rem;line-height:1.2;font-weight:750;white-space:nowrap}
-:is(#scsTournamentContinue,#scsTournamentLive) .scs-tm-status-draft{background:#6a511d;color:#ffe286}
-:is(#scsTournamentContinue,#scsTournamentLive) .scs-tm-status-live{background:#214d8a;color:#c4e0ff}
-:is(#scsTournamentContinue,#scsTournamentLive) .scs-tm-status-progress{background:#15515a;color:#a4eeeb}
-:is(#scsTournamentContinue,#scsTournamentLive) .scs-tm-status-completed{background:#204d38;color:#b3edbd}
-:is(#scsTournamentContinue,#scsTournamentLive) .scs-tmgr-tournament-open{display:flex;flex-direction:column;align-items:stretch;gap:0;width:100%;padding:8px 0 0;border:0;background:transparent;color:inherit;font:inherit;text-align:left;cursor:pointer}
-:is(#scsTournamentContinue,#scsTournamentLive) .scs-tm-card-title{display:block;margin:0;color:inherit;font-size:1.12rem;line-height:1.35;font-weight:800;overflow-wrap:anywhere}
-:is(#scsTournamentContinue,#scsTournamentLive) .scs-tm-card-date{display:block;margin:5px 0 12px;color:#b3c1d2;font-size:.8rem;line-height:1.4;font-style:normal}
-:is(#scsTournamentContinue,#scsTournamentLive) .scs-tm-card-action{display:flex;justify-content:space-between;align-items:center;gap:12px;min-height:44px;width:100%;border-top:1px solid #3b4c63;color:#84b8ff;font-size:.9rem;font-weight:750;box-sizing:border-box}
-:is(#scsTournamentContinue,#scsTournamentLive) .scs-tm-card-action>span{font-size:1.4rem;line-height:1}
-:is(#scsTournamentContinue,#scsTournamentLive) .scs-tm-card-menu{position:relative;flex:none}
-:is(#scsTournamentContinue,#scsTournamentLive) .scs-tm-card-menu>summary{display:grid;place-items:center;list-style:none;width:44px;height:40px;border-radius:6px;background:#ffffff0d;color:#e2e9f3;font-size:1.3rem;cursor:pointer}
-:is(#scsTournamentContinue,#scsTournamentLive) .scs-tm-card-menu>summary::-webkit-details-marker{display:none}
-:is(#scsTournamentContinue,#scsTournamentLive) .scs-tm-card-menu-panel{position:absolute;right:0;top:calc(100% + 5px);z-index:10;min-width:176px;padding:4px;border:1px solid #536079;border-radius:6px;background:#1b2638;box-shadow:0 8px 24px #0008}
-:is(#scsTournamentContinue,#scsTournamentLive) .scs-tm-card-menu-panel .scs-tmgr-tournament-delete{display:block;width:100%;margin:0;min-height:44px;padding:10px 12px;border:0;border-radius:4px;background:transparent;color:#ffa1ad;text-align:left;font:inherit;font-size:.85rem;font-weight:650;white-space:nowrap}
-:is(#scsTournamentContinue,#scsTournamentLive) .scs-tm-card-menu:has([disabled]){opacity:.65}
-:is(#scsTournamentContinue,#scsTournamentLive) .scs-tmgr-tournament-open:focus-visible,:is(#scsTournamentContinue,#scsTournamentLive) .scs-tm-card-menu summary:focus-visible{outline:2px solid #84b8ff;outline-offset:3px}
-body.app-light :is(#scsTournamentContinue,#scsTournamentLive) article.scs-tmgr-tournament-card{background:#fff;border-color:#c6d2e0;color:#17243a}
-body.app-light :is(#scsTournamentContinue,#scsTournamentLive) .scs-tm-card-format,body.app-light :is(#scsTournamentContinue,#scsTournamentLive) .scs-tm-card-date,body.app-light :is(#scsTournamentContinue,#scsTournamentLive) .scs-my-tournaments-club{color:#4c6077}
-body.app-light :is(#scsTournamentContinue,#scsTournamentLive) .scs-tm-card-action{color:#1957ae;border-color:#d8e1ed}
+:is(#scsTournamentContinue,#scsTournamentLive,#scsTournamentHomeLive)>.scs-tmgr-card>.scs-tmgr-head{display:none!important}
+:is(#scsTournamentContinue,#scsTournamentLive,#scsTournamentHomeLive) .scs-my-tournaments-club{margin:0 0 16px;color:#aebfd2;font-size:.88rem;line-height:1.4}
+:is(#scsTournamentContinue,#scsTournamentLive,#scsTournamentHomeLive) .scs-tmgr-filters{display:grid;grid-template-columns:1fr 1fr;gap:0;padding:0;border:1px solid #52657e;border-radius:6px;overflow:hidden;margin:0 0 18px}
+:is(#scsTournamentContinue,#scsTournamentLive,#scsTournamentHomeLive) .scs-tmgr-filters button{border:0;border-radius:5px;min-height:44px;background:#17243a;color:#d4deea;font:inherit;font-weight:650;font-size:.95rem}
+:is(#scsTournamentContinue,#scsTournamentLive,#scsTournamentHomeLive) .scs-tmgr-filters button.is-active{background:#2563eb;color:white}
+:is(#scsTournamentContinue,#scsTournamentLive,#scsTournamentHomeLive)>.scs-tmgr-card>.scs-tmgr-new-tournament{min-height:48px;margin:0 0 16px;border-radius:6px;font:inherit;font-weight:750;background:#2563eb;border-color:#497ded;box-sizing:border-box}
+:is(#scsTournamentContinue,#scsTournamentLive,#scsTournamentHomeLive)>.scs-tmgr-card>.scs-tmgr-new-tournament[hidden]{display:none!important}
+:is(#scsTournamentContinue,#scsTournamentLive,#scsTournamentHomeLive) .scs-tmgr-tournament-list{gap:12px}
+:is(#scsTournamentContinue,#scsTournamentLive,#scsTournamentHomeLive) article.scs-tmgr-tournament-card{display:block;position:relative;padding:12px 14px 0;border:1px solid #34465f;border-radius:8px;background:linear-gradient(120deg,#172438,#121d2e);box-sizing:border-box;color:#f4f7fb;overflow:visible}
+:is(#scsTournamentContinue,#scsTournamentLive,#scsTournamentHomeLive) .scs-tm-card-top{display:flex;align-items:center;gap:8px;min-height:32px}
+:is(#scsTournamentContinue,#scsTournamentLive,#scsTournamentHomeLive) .scs-tm-card-format{display:flex;align-items:center;gap:7px;flex:1;margin:0;color:#b7c7da;font-size:.74rem;font-weight:750;letter-spacing:.03em;line-height:1.3}
+:is(#scsTournamentContinue,#scsTournamentLive,#scsTournamentHomeLive) .scs-tm-card-format>span{font-size:1.1rem}
+:is(#scsTournamentContinue,#scsTournamentLive,#scsTournamentHomeLive) .scs-tm-status{padding:5px 8px;border-radius:5px;font-size:.72rem;line-height:1.2;font-weight:750;white-space:nowrap}
+:is(#scsTournamentContinue,#scsTournamentLive,#scsTournamentHomeLive) .scs-tm-status-draft{background:#6a511d;color:#ffe286}
+:is(#scsTournamentContinue,#scsTournamentLive,#scsTournamentHomeLive) .scs-tm-status-live{background:#214d8a;color:#c4e0ff}
+:is(#scsTournamentContinue,#scsTournamentLive,#scsTournamentHomeLive) .scs-tm-status-progress{background:#15515a;color:#a4eeeb}
+:is(#scsTournamentContinue,#scsTournamentLive,#scsTournamentHomeLive) .scs-tm-status-completed{background:#204d38;color:#b3edbd}
+:is(#scsTournamentContinue,#scsTournamentLive,#scsTournamentHomeLive) .scs-tmgr-tournament-open{display:flex;flex-direction:column;align-items:stretch;gap:0;width:100%;padding:8px 0 0;border:0;background:transparent;color:inherit;font:inherit;text-align:left;cursor:pointer}
+:is(#scsTournamentContinue,#scsTournamentLive,#scsTournamentHomeLive) .scs-tm-card-title{display:block;margin:0;color:inherit;font-size:1.12rem;line-height:1.35;font-weight:800;overflow-wrap:anywhere}
+:is(#scsTournamentContinue,#scsTournamentLive,#scsTournamentHomeLive) .scs-tm-card-date{display:block;margin:5px 0 12px;color:#b3c1d2;font-size:.8rem;line-height:1.4;font-style:normal}
+:is(#scsTournamentContinue,#scsTournamentLive,#scsTournamentHomeLive) .scs-tm-card-action{display:flex;justify-content:space-between;align-items:center;gap:12px;min-height:44px;width:100%;border-top:1px solid #3b4c63;color:#84b8ff;font-size:.9rem;font-weight:750;box-sizing:border-box}
+:is(#scsTournamentContinue,#scsTournamentLive,#scsTournamentHomeLive) .scs-tm-card-action>span{font-size:1.4rem;line-height:1}
+:is(#scsTournamentContinue,#scsTournamentLive,#scsTournamentHomeLive) .scs-tm-card-menu{position:relative;flex:none}
+:is(#scsTournamentContinue,#scsTournamentLive,#scsTournamentHomeLive) .scs-tm-card-menu>summary{display:grid;place-items:center;list-style:none;width:44px;height:40px;border-radius:6px;background:#ffffff0d;color:#e2e9f3;font-size:1.3rem;cursor:pointer}
+:is(#scsTournamentContinue,#scsTournamentLive,#scsTournamentHomeLive) .scs-tm-card-menu>summary::-webkit-details-marker{display:none}
+:is(#scsTournamentContinue,#scsTournamentLive,#scsTournamentHomeLive) .scs-tm-card-menu-panel{position:absolute;right:0;top:calc(100% + 5px);z-index:10;min-width:176px;padding:4px;border:1px solid #536079;border-radius:6px;background:#1b2638;box-shadow:0 8px 24px #0008}
+:is(#scsTournamentContinue,#scsTournamentLive,#scsTournamentHomeLive) .scs-tm-card-menu-panel .scs-tmgr-tournament-delete{display:block;width:100%;margin:0;min-height:44px;padding:10px 12px;border:0;border-radius:4px;background:transparent;color:#ffa1ad;text-align:left;font:inherit;font-size:.85rem;font-weight:650;white-space:nowrap}
+:is(#scsTournamentContinue,#scsTournamentLive,#scsTournamentHomeLive) .scs-tm-card-menu:has([disabled]){opacity:.65}
+:is(#scsTournamentContinue,#scsTournamentLive,#scsTournamentHomeLive) .scs-tmgr-tournament-open:focus-visible,:is(#scsTournamentContinue,#scsTournamentLive,#scsTournamentHomeLive) .scs-tm-card-menu summary:focus-visible{outline:2px solid #84b8ff;outline-offset:3px}
+body.app-light :is(#scsTournamentContinue,#scsTournamentLive,#scsTournamentHomeLive) article.scs-tmgr-tournament-card{background:#fff;border-color:#c6d2e0;color:#17243a}
+body.app-light :is(#scsTournamentContinue,#scsTournamentLive,#scsTournamentHomeLive) .scs-tm-card-format,body.app-light :is(#scsTournamentContinue,#scsTournamentLive,#scsTournamentHomeLive) .scs-tm-card-date,body.app-light :is(#scsTournamentContinue,#scsTournamentLive,#scsTournamentHomeLive) .scs-my-tournaments-club{color:#4c6077}
+body.app-light :is(#scsTournamentContinue,#scsTournamentLive,#scsTournamentHomeLive) .scs-tm-card-action{color:#1957ae;border-color:#d8e1ed}
 
 #scsTournamentLive .scs-tmgr-filters[hidden]{display:none!important}
 #scsTournamentLive .scs-tm-family-head{padding:0 0 6px}
