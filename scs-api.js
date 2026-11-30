@@ -196,7 +196,7 @@ api.events.styleCards=function(root,options={}){
   }
   const opener=card.querySelector('[data-ko-open-event],[data-open-event]'),id=String(opener?.dataset.koOpenEvent||opener?.dataset.openEvent||'');
   const event=options.events?.find(e=>String(e.id)===id);if(!event)return null;
-  card.dataset.eventCardId=id;card.style.removeProperty('background');card.style.setProperty('border','0','important');card.classList.add('scs-event-filled-card');card.parentElement.classList.add('scs-event-card-list');
+  card.dataset.eventCardId=id;card.style.removeProperty('background');card.style.setProperty('border','1px solid #526f89','important');card.classList.add('scs-event-filled-card');card.parentElement.classList.add('scs-event-card-list');
   card.querySelectorAll('.scs-event-flow-sport,.scs-event-colour-badge,.scs-active-event-marker').forEach(el=>el.remove());
   const header=card.querySelector('.scs-event-card-top'),title=card.querySelector('h3');
   header?.querySelectorAll(':scope>span:not(.scs-event-card-status)').forEach(el=>el.remove());
@@ -235,7 +235,7 @@ api.events.bindDestinations=function(root,options={}){
   if(!node)return;applying=true;selectedKey=key(node);
   if(node!==overview)root._scsEventCardSelection?.select(node.dataset.stageEventId,persist);
   else for(const card of root.querySelectorAll('.scs-event-filled-card')){card.classList.remove('is-selected-event');card.classList.add('is-compact-event');card.querySelector('[data-select-event-card]')?.setAttribute('aria-expanded','false');}
-  for(const item of nodes){const selected=item===node;item.classList.toggle('is-selected-destination',selected);item.classList.toggle('is-compact-destination',!selected);item.setAttribute('aria-pressed',String(selected));item.setAttribute('aria-expanded',String(selected));item.setAttribute('aria-label',(selected?'Open ':'Select ')+item.dataset.destinationLabel);const open=item===overview?item.querySelector('b'):item.querySelector('.scs-event-flow-open');if(open)open.textContent=selected?'Open ›':'Select';}
+  for(const item of nodes){const selected=item===node;item.classList.toggle('is-selected-destination',selected);item.classList.toggle('is-compact-destination',!selected);item.setAttribute('aria-pressed',String(selected));item.setAttribute('aria-expanded',String(selected));item.setAttribute('aria-label',(selected?'Open ':'Select ')+item.dataset.destinationLabel);const open=item===overview?item.querySelector('b'):item.querySelector('.scs-event-flow-open');if(open){const name=item===overview?'Overview':item.querySelector('strong')?.textContent||'Event';open.textContent=(selected?'Open ':'Select ')+name+(selected?' →':'');}}
   const value={eventId:node===overview?root.dataset.selectedEventId:node.dataset.stageEventId,stage:node===overview?'overview':stageOf(node)};
   if(persist&&storageKey)try{localStorage.setItem(storageKey,JSON.stringify(value))}catch(_){}
   applying=false;
