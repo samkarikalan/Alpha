@@ -95,7 +95,7 @@ api.events.mountHome=function(root,options={}){
  if(!root)throw Error('Tournament Home host is required');
  root.classList.add('scs-api-home-host');
  api.eventIdentity?.clear(root);root.innerHTML=api.events.homePage(options);
- queueMicrotask(()=>{api.events.styleCards(root,options);window.SCSTournamentCourts?.mount(root,options);window.SCSWorkspaceBounds?.commit();});
+ queueMicrotask(()=>{api.events.styleCards(root,options);window.SCSTournamentCourts?.mount(root,options);api.events.bindDestinations(root,options);window.SCSWorkspaceBounds?.commit();});
  return root;
 };
 // Only a page's own uncached read may show a loader. Cached navigation stays immediate.
@@ -145,7 +145,8 @@ api.events.groupComplete=function(id,state){
 };
 const directStageRequests=new Map();
 api.events.styleCards=function(root,options={}){
- if(!root._scsStageCardClick){root._scsStageCardClick=true;root.addEventListener('click',event=>{const stage=event.target.closest('[data-open-event-stage]');if(!stage)return;event.preventDefault();event.stopImmediatePropagation();const id=stage.dataset.stageEventId;const opener=[...root.querySelectorAll('[data-ko-open-event],[data-open-event]')].find(button=>String(button.dataset.koOpenEvent||button.dataset.openEvent)===id);if(!opener)return;directStageRequests.set(id,stage.dataset.openEventStage);opener.click();},true);}
+ root._scsDestinationSelection=null;
+ if(!root._scsStageCardClick){root._scsStageCardClick=true;root.addEventListener('click',event=>{const stage=event.target.closest('[data-open-event-stage]');if(!stage)return;if(root._scsDestinationSelection&&!root._scsDestinationSelection.beforeOpen(stage)){event.preventDefault();event.stopImmediatePropagation();return;}event.preventDefault();event.stopImmediatePropagation();const id=stage.dataset.stageEventId;const opener=[...root.querySelectorAll('[data-ko-open-event],[data-open-event]')].find(button=>String(button.dataset.koOpenEvent||button.dataset.openEvent)===id);if(!opener)return;directStageRequests.set(id,stage.dataset.openEventStage);opener.click();},true);}
 
  const eventState=event=>{try{return options.courtDashboard?.loadEventState?.(event)||JSON.parse(localStorage.getItem('scs_group_event_'+event.id)||'null')}catch(_){return null}};
  const eventStatus=(event,fallback)=>{const state=eventState(event);return event.format==='group'||state?.assignments?(api.events.groupComplete(event.id,state)?'Completed':state?.started?'In progress':'Not started'):fallback};
@@ -205,13 +206,48 @@ api.events.styleCards=function(root,options={}){
  const select=(id,persist=true)=>{
   if(!cards.some(card=>card.dataset.eventCardId===String(id)))id=cards[0]?.dataset.eventCardId;
   for(const card of cards){const selected=card.dataset.eventCardId===String(id);card.classList.toggle('is-selected-event',selected);card.classList.toggle('is-compact-event',!selected);card.classList.remove('is-active');card.querySelector('[data-select-event-card]')?.setAttribute('aria-expanded',String(selected));card.querySelectorAll('details[open]').forEach(menu=>menu.open=false);}
+  root.dataset.selectedEventId=id||'';
   if(id)options.onSelectEvent?.(String(id));
+  if(id)root._scsDestinationSelection?.eventSelected(String(id));
   if(persist&&id&&preferenceKey)try{localStorage.setItem(preferenceKey,String(id))}catch(_){}
  };
  root._scsEventCardSelection={select};
  select(savedSelection?(cards.some(c=>c.dataset.eventCardId===savedSelection)?savedSelection:cards[0]?.dataset.eventCardId):options.activeEventId||cards[0]?.dataset.eventCardId);
  if(!root._scsEventCardSelectListener){root._scsEventCardSelectListener=true;root.addEventListener('click',event=>{const card=event.target.closest('.scs-event-filled-card');if(!card||!root.contains(card)||event.target.closest('.scs-event-card-menu,details,summary'))return;const toggle=event.target.closest('[data-select-event-card]');if(toggle||card.classList.contains('is-compact-event')){event.preventDefault();event.stopImmediatePropagation();root._scsEventCardSelection?.select(card.dataset.eventCardId);}},true);}
 
+};
+api.events.bindDestinations=function(root,options={}){
+ const parent=options.courtDashboard?.parentState?.()||{},parentId=parent._scsClientTournamentId||parent.id||parent._scsCloudTournamentId||options.courtDashboard?.id;
+ let storageKey;try{const account=typeof authGetUser==='function'?authGetUser()?.id:null,club=typeof getMyClub==='function'?getMyClub()?.id:null;if(account&&club&&parentId)storageKey='scs_destination_selection_v1|'+account+'|'+club+'|'+parentId;}catch(_){}
+ const overview=root.querySelector('[data-rev1-open="overview"]');
+ const stages=[...root.querySelectorAll('[data-open-event-stage]')];
+ for(const button of root.querySelectorAll('.scs-event-filled-card:not(.scs-event-flow-card) .scs-event-card-open')){button.dataset.destinationStage='event';button.dataset.stageEventId=button.closest('.scs-event-filled-card').dataset.eventCardId;stages.push(button);}
+ const nodes=[...(overview?[overview]:[]),...stages];
+ if(!nodes.length)return;
+ for(const node of nodes){node.dataset.destinationLabel=(node.getAttribute('aria-label')||(node===overview?'Tournament Overview':node.querySelector('strong')?.textContent)||'Event').replace(/^(?:Open|Select) /,'');node.classList.add('scs-destination-card');const label=document.createElement('small');label.className='scs-destination-selected-label';label.textContent='Selected';if(!node.querySelector('.scs-destination-selected-label'))(node.querySelector('.scs-event-stage-copy')||node).append(label);}
+ if(overview){overview.querySelector('span[aria-hidden]')?.remove();const arrow=overview.querySelector('b');if(arrow)arrow.classList.add('scs-overview-open');}
+ const stageOf=node=>node.dataset.openEventStage||node.dataset.destinationStage;
+ const key=node=>node===overview?'overview':JSON.stringify([node.dataset.stageEventId,stageOf(node)]);
+ let applying=false,selectedKey=null;
+ const findStage=(eventId,stage)=>stages.find(n=>n.dataset.stageEventId===String(eventId)&&stageOf(n)===String(stage));
+ const defaultStage=id=>findStage(id,'group')||stages.find(n=>n.dataset.stageEventId===String(id));
+ const choose=(node,persist=true)=>{
+  if(!node)return;applying=true;selectedKey=key(node);
+  if(node!==overview)root._scsEventCardSelection?.select(node.dataset.stageEventId,persist);
+  else for(const card of root.querySelectorAll('.scs-event-filled-card')){card.classList.remove('is-selected-event');card.classList.add('is-compact-event');card.querySelector('[data-select-event-card]')?.setAttribute('aria-expanded','false');}
+  for(const item of nodes){const selected=item===node;item.classList.toggle('is-selected-destination',selected);item.classList.toggle('is-compact-destination',!selected);item.setAttribute('aria-pressed',String(selected));item.setAttribute('aria-expanded',String(selected));item.setAttribute('aria-label',(selected?'Open ':'Select ')+item.dataset.destinationLabel);const open=item===overview?item.querySelector('b'):item.querySelector('.scs-event-flow-open');if(open)open.textContent=selected?'Open ›':'Select';}
+  const value={eventId:node===overview?root.dataset.selectedEventId:node.dataset.stageEventId,stage:node===overview?'overview':stageOf(node)};
+  if(persist&&storageKey)try{localStorage.setItem(storageKey,JSON.stringify(value))}catch(_){}
+  applying=false;
+ };
+ root._scsDestinationSelection={
+  beforeOpen(node){if(key(node)!==selectedKey){choose(node);return false;}return true;},
+  eventSelected(id){if(applying)return;const current=stages.find(n=>key(n)===selectedKey&&n.dataset.stageEventId===id);const next=current||defaultStage(id);if(next)choose(next);else if(overview){for(const item of nodes){item.classList.remove('is-selected-destination');item.classList.add('is-compact-destination');}selectedKey=null;if(storageKey)try{localStorage.removeItem(storageKey)}catch(_){}}}
+ };
+ let saved;try{saved=storageKey&&JSON.parse(localStorage.getItem(storageKey)||'null')}catch(_){}
+ const restored=saved?.stage==='overview'?overview:saved?findStage(saved.eventId,saved.stage):null;
+ choose(restored||defaultStage(root.dataset.selectedEventId)||overview);
+ if(!root._scsDestinationClick){root._scsDestinationClick=true;root.addEventListener('click',event=>{const button=event.target.closest('[data-rev1-open="overview"],[data-destination-stage="event"]');if(button&&root.contains(button)&&!root._scsDestinationSelection?.beforeOpen(button)){event.preventDefault();event.stopImmediatePropagation();}},true);}
 };
 api.events.leaveHome=function(root){root?.classList.remove('scs-api-home-host')};
 api.events.eventForm=function({parentTitle=''}={}){
