@@ -148,19 +148,23 @@ api.events.styleCards=function(root,options={}){
  if(!root._scsStageCardClick){root._scsStageCardClick=true;root.addEventListener('click',event=>{const stage=event.target.closest('[data-open-event-stage]');if(!stage)return;event.preventDefault();event.stopImmediatePropagation();const id=stage.dataset.stageEventId;const opener=[...root.querySelectorAll('[data-ko-open-event],[data-open-event]')].find(button=>String(button.dataset.koOpenEvent||button.dataset.openEvent)===id);if(!opener)return;directStageRequests.set(id,stage.dataset.openEventStage);opener.click();},true);}
 
  const eventState=event=>{try{return options.courtDashboard?.loadEventState?.(event)||JSON.parse(localStorage.getItem('scs_group_event_'+event.id)||'null')}catch(_){return null}};
- const eventStatus=(event,fallback)=>{const state=eventState(event);return event.format==='group'||state?.assignments?(api.events.groupComplete(event.id,state)?'Completed':'In progress'):fallback};
+ const eventStatus=(event,fallback)=>{const state=eventState(event);return event.format==='group'||state?.assignments?(api.events.groupComplete(event.id,state)?'Completed':state?.started?'In progress':'Not started'):fallback};
  const stageSummary=(card,event)=>{
   const state=eventState(event);if(!state?.assignments)return;
   card.classList.add('scs-event-flow-card');
-  const header=card.querySelector('.scs-event-card-top'),name=card.querySelector('h3'),icon=header?.querySelector('span');
-  if(header&&name){header.insertBefore(name,header.querySelector('.scs-event-card-status'));if(icon){icon.className='scs-event-flow-sport';icon.innerHTML='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 16 15 3M8 18 18 5M11 18 21 8M4 14 12 3M13 19 22 12"/><path d="m3 17 4 4 5-4-5-5Z"/></svg>';}}
+  const header=card.querySelector('.scs-event-card-top'),name=card.querySelector('h3');
+  if(header&&name)header.insertBefore(name,header.querySelector('.scs-event-card-status'));
   const matches=state.matches||[],complete=matches.filter(m=>m.status==='approved').length,groupDone=matches.length>0&&complete===matches.length,count=Math.max(0,Math.min(2,Number(state.config?.knockouts)||0)),teams=Object.values(state.assignments||{}).filter(p=>Array.isArray(p)&&p.length===2&&p.every(Boolean)).length||Number(event.teams)||0;
-  const meta=card.querySelector('.scs-event-card-meta');if(meta){meta.className='scs-event-flow-stats';meta.innerHTML='<span><b>'+teams+'</b> Teams</span><span><b>'+complete+' / '+matches.length+'</b> Group matches</span>';}
-  const arrow='<span class="scs-event-flow-state-icon" aria-hidden="true">›</span>',node=(stage,label,status,kind)=>'<button type="button" class="scs-event-flow-stage is-'+kind+'" data-open-event-stage="'+esc(stage)+'" data-stage-event-id="'+esc(event.id)+'" aria-label="Open '+esc(event.title||'Event')+' '+esc(label)+'"><span><strong>'+esc(event.title||'Event')+' · '+label+'</strong><small>'+status+'</small></span><span class="scs-event-flow-state-icon" aria-hidden="true"><span>'+(kind==='complete'?'✓':kind==='progress'?'▶':'◷')+'</span><small class="scs-event-flow-open">Open ›</small></span></button>';
-  const branches=Array.from({length:count},(_,i)=>{let saved;try{saved=JSON.parse(localStorage.getItem('scs_group_knockout_'+event.id+'_'+i)||'null')}catch(_){}const final=saved?.matches?.find(m=>m.final&&!m.third),done=!!(final&&saved.results?.[final.id]?.winner),started=!!saved?.live;return node(String(i),'KO '+(i+1),done?'Complete':started?'In progress':groupDone?'Not started':'Awaiting group results',done?'complete':started?'progress':'waiting');}).join('');
-  const tree=document.createElement('div');tree.className='scs-event-stage-tree'+(!count?' is-group-only':'');tree.style.setProperty('--branch-count',count||1);tree.innerHTML=node('group','Group',groupDone?'Complete':state.started?'In progress':'Not started',groupDone?'complete':state.started?'progress':'waiting')+(count?'<div class="scs-event-ko-branches">'+branches+'</div>':'');
+  const knockout=Array.from({length:count},(_,i)=>{try{return JSON.parse(localStorage.getItem('scs_group_knockout_'+event.id+'_'+i)||'null')}catch(_){return null}});
+  const finished=st=>(st?.matches||[]).filter(m=>st.results?.[m.id]?.winner);
+  const overallDone=complete+knockout.reduce((n,st)=>n+finished(st).length,0),overallTotal=matches.length+knockout.reduce((n,st)=>n+(st?.matches||[]).length,0);
+  const meta=card.querySelector('.scs-event-card-meta');if(meta){meta.className='scs-event-flow-stats';meta.innerHTML='<span><b>'+teams+'</b><small>Teams</small></span><span><b>'+overallDone+' / '+overallTotal+'</b><small>Matches approved</small></span>';}
+  const stats=(n,done,total,label)=>'<span class="scs-event-stage-stats">'+(n?'<span>'+n+' teams</span>':'')+'<span>'+done+' / '+total+' '+label+'</span></span>';
+  const winnerText=value=>Array.isArray(value)?value.join(' / '):typeof value==='string'&&!['L','R','top','bottom'].includes(value)?value:'';
+  const node=(stage,label,status,kind,details,winner)=>'<button type="button" class="scs-event-flow-stage is-'+kind+'" data-open-event-stage="'+esc(stage)+'" data-stage-event-id="'+esc(event.id)+'" aria-label="Open '+esc(event.title||'Event')+' '+esc(label)+'"><span class="scs-event-stage-copy"><strong>'+esc(label)+'</strong><small class="scs-event-stage-status">'+esc(status)+'</small>'+details+(winner?'<small class="scs-event-stage-winner">Winner: '+esc(winner)+'</small>':'')+'</span><span class="scs-event-flow-open">Open ›</span></button>';
+  const branches=knockout.map((saved,i)=>{const final=saved?.matches?.find(m=>m.final&&!m.third),result=final&&saved.results?.[final.id],done=!!result?.winner,started=!!saved?.live,generated=!!saved?.matches?.length,entries=(saved?.entries||saved?.teams||[]),qualified=Array.isArray(entries)?entries.filter(Boolean).length:0;const details=generated?stats(qualified||null,finished(saved).length,saved.matches.length,'KO matches'):'';return node(String(i),count===1?'Knockout':'Knockout '+(i+1),done?'Completed':started?'In progress':groupDone?'Not started':'Awaiting group results',done?'complete':started?'progress':'waiting',details,done?winnerText(result.winner):'');}).join('');
+  const tree=document.createElement('div');tree.className='scs-event-stage-tree'+(!count?' is-group-only':'');tree.innerHTML='<h4 class="scs-event-stages-title">Stages</h4>'+node('group','Group stage',groupDone?'Completed':state.started?'In progress':'Not started',groupDone?'complete':state.started?'progress':'waiting',stats(teams,complete,matches.length,'group matches'),'')+(count?'<div class="scs-event-ko-branches">'+branches+'</div>':'');
   (meta||name||header).after(tree);
-  tree.querySelectorAll('[data-open-event-stage]').forEach(button=>api.eventIdentity.paint(button,event,options.courtDashboard?.parentState?.()||{events:options.events},button.dataset.openEventStage));
  };
  const markActive=(card,event)=>{if(String(event.id)!==String(options.activeEventId))return;card.classList.add('is-active');card.setAttribute('aria-label','Active event: '+(event.title||'Event'));const marker=document.createElement('span');marker.className='scs-active-event-marker';marker.textContent='✓ Active event';card.querySelector('h3')?.appendChild(marker);};
  const header=(status,format)=>'<div class="scs-event-card-top"><span>▦ '+esc(format==='group'?'Group Stage + Knockout':format==='knockout'?'Knockout':'Event')+'</span><span class="scs-event-card-status '+(status==='Completed'?'is-completed':'')+'">'+esc(status)+'</span></div>';
@@ -180,6 +184,34 @@ api.events.styleCards=function(root,options={}){
   if(state?.assignments){const card=document.createElement('article');card.className='scs-event-card';button.before(card);card.innerHTML=header(status,event.format)+'<h3>'+esc(event.title||'Event')+'</h3><p class="scs-event-card-meta">'+esc(meta)+'</p>';card.append(button);button.style.setProperty('display','none','important');api.eventIdentity.paint(card,event,options.courtDashboard?.parentState?.()||{events:options.events});markActive(card,event);stageSummary(card,event);}
   else{button.classList.add('scs-event-card','scs-event-card-button');button.innerHTML=header(status,event.format)+'<h3>'+esc(event.title||'Event')+'</h3><p class="scs-event-card-meta">'+esc(meta)+'</p><span class="scs-event-card-open">'+(status==='Completed'?'View results':'Open event')+'<span aria-hidden="true">➜</span></span>';api.eventIdentity.paint(button,event,options.courtDashboard?.parentState?.()||{events:options.events});markActive(button,event);}
  });
+ const parent=options.courtDashboard?.parentState?.()||{},parentId=parent._scsClientTournamentId||parent.id||parent._scsCloudTournamentId||options.courtDashboard?.id;
+ let preferenceKey=null;try{const account=typeof authGetUser==='function'?authGetUser()?.id:'',club=typeof getMyClub==='function'?getMyClub()?.id:'';if(parentId&&account&&club)preferenceKey='scs_event_card_selection_v1|'+account+'|'+club+'|'+parentId;}catch(_){}
+ let savedSelection;try{savedSelection=preferenceKey&&localStorage.getItem(preferenceKey)}catch(_){}
+ const cards=[...root.querySelectorAll('.scs-event-card')].map(original=>{
+  let card=original;
+  if(card.tagName==='BUTTON'){
+   const article=document.createElement('article');article.className=card.className;article.classList.remove('scs-event-card-button');
+   card.before(article);while(card.firstChild)article.append(card.firstChild);card.className='scs-event-card-open';card.textContent='Open event ›';article.querySelector('.scs-event-card-open')?.remove();article.append(card);card=article;
+  }
+  const opener=card.querySelector('[data-ko-open-event],[data-open-event]'),id=String(opener?.dataset.koOpenEvent||opener?.dataset.openEvent||'');
+  const event=options.events?.find(e=>String(e.id)===id);if(!event)return null;
+  card.dataset.eventCardId=id;card.style.removeProperty('background');card.style.setProperty('border','0','important');card.classList.add('scs-event-filled-card');card.parentElement.classList.add('scs-event-card-list');
+  card.querySelectorAll('.scs-event-flow-sport,.scs-event-colour-badge,.scs-active-event-marker').forEach(el=>el.remove());
+  const header=card.querySelector('.scs-event-card-top'),title=card.querySelector('h3');
+  header?.querySelectorAll(':scope>span:not(.scs-event-card-status)').forEach(el=>el.remove());
+  if(header&&title){header.prepend(title);title.textContent='';const toggle=document.createElement('button');toggle.type='button';toggle.className='scs-event-select';toggle.dataset.selectEventCard=id;toggle.textContent=event.title||'Event';toggle.setAttribute('aria-label','Select '+(event.title||'Event'));title.append(toggle);const label=document.createElement('small');label.className='scs-event-selected-label';label.textContent='Selected event';title.append(label);}
+  return card;
+ }).filter(Boolean);
+ const select=(id,persist=true)=>{
+  if(!cards.some(card=>card.dataset.eventCardId===String(id)))id=cards[0]?.dataset.eventCardId;
+  for(const card of cards){const selected=card.dataset.eventCardId===String(id);card.classList.toggle('is-selected-event',selected);card.classList.toggle('is-compact-event',!selected);card.classList.remove('is-active');card.querySelector('[data-select-event-card]')?.setAttribute('aria-expanded',String(selected));card.querySelectorAll('details[open]').forEach(menu=>menu.open=false);}
+  if(id)options.onSelectEvent?.(String(id));
+  if(persist&&id&&preferenceKey)try{localStorage.setItem(preferenceKey,String(id))}catch(_){}
+ };
+ root._scsEventCardSelection={select};
+ select(savedSelection?(cards.some(c=>c.dataset.eventCardId===savedSelection)?savedSelection:cards[0]?.dataset.eventCardId):options.activeEventId||cards[0]?.dataset.eventCardId);
+ if(!root._scsEventCardSelectListener){root._scsEventCardSelectListener=true;root.addEventListener('click',event=>{const card=event.target.closest('.scs-event-filled-card');if(!card||!root.contains(card)||event.target.closest('.scs-event-card-menu,details,summary'))return;const toggle=event.target.closest('[data-select-event-card]');if(toggle||card.classList.contains('is-compact-event')){event.preventDefault();event.stopImmediatePropagation();root._scsEventCardSelection?.select(card.dataset.eventCardId);}},true);}
+
 };
 api.events.leaveHome=function(root){root?.classList.remove('scs-api-home-host')};
 api.events.eventForm=function({parentTitle=''}={}){
