@@ -1,0 +1,14 @@
+{
+  "README.txt": "c17eb1557001e2cd17233beec69288472eb64a0cad929ca696d00e1e33b28903",
+  "event-court-pool.js": "74bd68eca695889a12fe56e01b957a108647a4e4bfd4b24000f2c86281d210da",
+  "scs-api.js": "914ab039fc8738283f68abc5ad440cd507d3538265e7cc47095bbe4908cb55d3",
+  "sw.js": "fd8aad5343ec71935b75e00374776bad59cc0a55f56aedb487805eaa2ce5ae5b",
+  "tournament-courts.js": "ab2256fb0e98390bdacd3e50e3129a9e60b8a5c72e8a26b71b8a9948ec6dfa0c",
+  "tournament-local.js": "6b36ed0c6ce5d95e844ae2f90dc3a5f80787f922d4262a9b179a72b48ed809d8",
+  "validation/MATCH-LIFECYCLE.md": "8a1d52dcfb56eed50e86888ed7d582085e61144d9b83e8c76692d220b9248cf2",
+  "validation/TEST-RESULTS.txt": "5072e36ce14bb1faf00ce3bac3089e968b9da2e1b13be4fd91ae1db583a08606",
+  "validation/client-editors-source.js": "264e051e6e35701dd417310c07db8ec2c7bda4881a3c9a82b71fb4a8d77ab069",
+  "validation/home-edit-modes.cjs": "7b7b6a517369ac54aea7de8bfdcaea25c21769bc25d9c299b8b44ebe6f5c6619",
+  "validation/package.json": "433ccf20c78fa6d6c6685ab12389aa2900bcec92530ca53d1e7f27f3b5a38437",
+  "validation/shared-fixture.cjs": "a4aa0ef7fe6826b4b5e06bd79660298478b3eff0d1620a4d531317acaf92e23f"
+}
