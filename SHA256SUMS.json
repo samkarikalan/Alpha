@@ -1,11 +1,13 @@
 {
-  "README.txt": "7c01174ab50069745aa67d78d790fd563183ae2d7458fe2d8e67a0fa5ce2d464",
+  "README.txt": "ddfa4162eb2d49345ba2a9b8e55d3db9efab92bd63cb91e4e836e1f9ccc4621b",
   "event-court-pool.js": "74bd68eca695889a12fe56e01b957a108647a4e4bfd4b24000f2c86281d210da",
-  "scs-api.js": "914ab039fc8738283f68abc5ad440cd507d3538265e7cc47095bbe4908cb55d3",
-  "sw.js": "199102713788af253d0fc53be5db9e25dd256f3438750aa0a36d76c0db90a920",
+  "scs-api.js": "fc0253485d96ea9ee6474efa72534769fce6a4d1fe593447654b58e440544ee6",
+  "sw.js": "6ba99e73b9deaa2e13618665ee9998643535c6b50076585e4016edb6c60abc7e",
   "tournament-courts.js": "ab2256fb0e98390bdacd3e50e3129a9e60b8a5c72e8a26b71b8a9948ec6dfa0c",
-  "tournament-local.js": "53befeb8a18c3969f6d362fe1747dbe4282393ff24c903bdccba1a04255052b9",
-  "validation/TEST-RESULTS.txt": "30e88e3ef19f7708f7d98a073398c5c649129067fff405cc926c44904af7c05f",
-  "validation/client-editors-source.js": "e478aa7b0b5b184bffd4f0848f9f7b143af2f48485f19b9ccaa519ce740e192a",
-  "validation/home-edit-modes.cjs": "972ae67d31699e200e6af2da5ac30f543847d2e06ccab8e33240e186884ac769"
+  "tournament-local.js": "df1ac3ae3bfd83018278895f9f9ed1d20c9eecfe4664a2bee1f03f49f9b1c175",
+  "validation/TEST-RESULTS.txt": "279b3ac13aa2984bd6c0d165e0eff10e3dd04d72346d802ab52f3e956d0519c4",
+  "validation/client-editors-source.js": "4954e46a1460556502d1c155fa1bf07775d9d86c0126263bb247cad4bb643595",
+  "validation/home-edit-modes.cjs": "93c0d31ddedfeea0d04d6a9fe914abcf5e71ad9f426f49df17338d257341a8c7",
+  "validation/package.json": "433ccf20c78fa6d6c6685ab12389aa2900bcec92530ca53d1e7f27f3b5a38437",
+  "validation/shared-fixture.cjs": "a4aa0ef7fe6826b4b5e06bd79660298478b3eff0d1620a4d531317acaf92e23f"
 }
