@@ -2,10 +2,11 @@
 /* Sports Club Scheduler service worker — complete installed-app updates. */
 const APP_BASE = new URL('./', self.location.href);
 const CACHE_PREFIX = 'scs-repo-cache-' + encodeURIComponent(APP_BASE.pathname) + '-';
-const CACHE_NAME = CACHE_PREFIX + 'Rev1-tournament-delete-cascade';
+const CACHE_NAME = CACHE_PREFIX + 'Rev1-reference-scoreboard';
 const APP_SHELL = './index.html?v=Rev1';
 
 const ASSETS = [
+  './scoreboard-reference.css',
   './tournament-assignment-order.js?v=Rev1', './tournament-rev1.css?v=Rev1',
   './tournament-local.js?v=V965-R3',
   './workspace-bounds.js?v=V965-R3', './tournament-score-sync.js?v=V965-R3', './tournament-courts.js?v=V965-R3', './event-court-pool.js?v=V965-R3',

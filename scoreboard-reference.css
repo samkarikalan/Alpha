@@ -1,0 +1,118 @@
+/* Shared badminton scoring screen, based on the supplied navy/blue/red reference. */
+#scsReferenceHeader,#scsReferenceToolbar{display:none}
+body:has(#scsScoringOverlay.scs-score-reference:not([hidden])) :is(#scsPracticeSharedHeader,#scsTournamentPersistentHeader,#scsPrimaryBottomNav){display:none!important}
+#scsScoringOverlay#scsScoringOverlay.scs-score-reference{position:fixed!important;inset:0!important;z-index:2147483000!important;margin:0!important;padding:env(safe-area-inset-top,0px) 0 env(safe-area-inset-bottom,0px)!important;overflow:auto!important;background:radial-gradient(ellipse at 0 -10%,#124c7d55,transparent 40%),#041a32!important;color:#f2f7ff!important;box-sizing:border-box!important}
+#scsScoringOverlay#scsScoringOverlay.scs-score-reference .scs-scoring-shell{display:block!important;width:100%!important;max-width:620px!important;min-height:100%;margin:0 auto!important;padding:0 10px 18px!important;box-sizing:border-box!important;background:transparent!important;border:0!important;border-radius:0!important;color:#f2f7ff!important}
+#scsScoringOverlay#scsScoringOverlay.scs-score-reference #scsReferenceHeader{position:relative;display:flex;align-items:center;gap:7px;min-height:52px;margin:0 0 4px;padding:0 0 0 1px;background:linear-gradient(145deg,#0b355c77,transparent);color:#f2f7ff}
+#scsScoringOverlay#scsScoringOverlay.scs-score-reference #scsReferenceHeader h2{display:flex;align-items:center;justify-content:center;gap:10px;flex:1;min-width:0;margin:0;font:750 clamp(15px,4.1vw,23px)/1.25 system-ui;color:#f4f8ff}
+#scsScoringOverlay#scsScoringOverlay.scs-score-reference #scsReferenceHeader h2 svg{width:27px;height:30px;flex:none;color:#b6deff}
+#scsScoringOverlay#scsScoringOverlay.scs-score-reference #scsReferenceHeader button,#scsScoringOverlay#scsScoringOverlay.scs-score-reference .scs-reference-more>summary{display:grid;place-items:center;width:36px;height:44px;min-width:36px;padding:0;border:0;border-radius:8px;background:transparent;color:#edf8ff;font-size:32px;list-style:none;cursor:pointer}
+#scsScoringOverlay#scsScoringOverlay.scs-score-reference .scs-reference-more{position:relative;flex:none}
+#scsScoringOverlay#scsScoringOverlay.scs-score-reference .scs-reference-more>summary::-webkit-details-marker{display:none}
+#scsScoringOverlay#scsScoringOverlay.scs-score-reference .scs-reference-more>div{position:absolute;right:0;top:44px;z-index:12;display:grid;width:200px;padding:6px;border:1px solid #7196b3;border-radius:12px;background:#133653;box-shadow:0 8px 24px #0008}
+#scsScoringOverlay#scsScoringOverlay.scs-score-reference .scs-reference-more>div button{width:100%!important;font:600 14px system-ui!important;justify-content:start!important;padding:10px!important}
+#scsScoringOverlay#scsScoringOverlay.scs-score-reference #scsReferenceToolbar{display:flex;align-items:center;gap:9px;min-height:44px;padding:7px 11px;border:1px solid #7194b5;border-radius:15px;background:linear-gradient(125deg,#164c78,#0e2b4a);box-shadow:inset 0 1px 1px #cae6ff33;box-sizing:border-box;font:650 15px system-ui}
+#scsScoringOverlay#scsScoringOverlay.scs-score-reference #scsReferenceToolbar>svg{width:24px;height:27px;flex:none;color:#b8dcf8}
+#scsScoringOverlay#scsScoringOverlay.scs-score-reference #scsReferenceToolbar select{flex:0 1 90px;min-width:65px;min-height:30px;padding:4px 8px;border:0;border-radius:20px;background:linear-gradient(#e4f4ff,#9fcff5);color:#103552;font:750 14px system-ui}
+#scsScoringOverlay#scsScoringOverlay.scs-score-reference #scsReferenceToolbar>i{height:25px;border-left:1px solid #8fafc9;margin:0 4px;flex:none}
+#scsScoringOverlay#scsScoringOverlay.scs-score-reference #scsReferenceToolbar>button{display:flex;align-items:center;justify-content:center;gap:5px;flex:1;min-width:90px;min-height:30px;padding:4px 8px;border:1px solid #80aed0;border-radius:20px;background:#10395c;color:#edf7ff;font:650 12px system-ui;white-space:nowrap}
+#scsScoringOverlay#scsScoringOverlay.scs-score-reference #scsReferenceToolbar>button svg{width:16px;height:16px}
+#scsScoringOverlay#scsScoringOverlay.scs-score-reference #scsReferenceToolbar :disabled{opacity:1;cursor:default}
+#scsScoringOverlay#scsScoringOverlay.scs-score-reference .scs-reference-rule-lock svg{display:block;width:20px;height:24px;color:#f8d675;fill:#c89628}
+#scsScoringOverlay#scsScoringOverlay.scs-score-reference #scsScoreConfig{display:contents!important}
+#scsScoringOverlay#scsScoringOverlay.scs-score-reference #scsScoreConfig>:not(#scsScoreRuleEditor){display:none!important}
+#scsScoringOverlay#scsScoringOverlay.scs-score-reference #scsScoreConfig.scs-reference-show-rules #scsScoreFormatDetails{display:block!important;margin:12px 0}
+#scsScoringOverlay#scsScoringOverlay.scs-score-reference #scsScoreRuleEditor{position:fixed;z-index:2147483600;top:12vh;left:max(12px,calc((100vw - 580px)/2));right:max(12px,calc((100vw - 580px)/2));max-height:75vh;overflow:auto;padding:20px;border:1px solid #81b1d2;border-radius:16px;background:#133553;color:#f2f7ff;box-shadow:0 20px 80px #000b}
+#scsScoringOverlay#scsScoringOverlay.scs-score-reference #scsScoreLive{display:flex;flex-direction:column;gap:12px;min-width:0;padding:0!important;background:transparent!important}
+#scsScoringOverlay#scsScoringOverlay.scs-score-reference #scsInitialServiceChoice{margin:0!important;padding:0!important;border:0!important;background:transparent!important;box-shadow:none!important}
+#scsScoringOverlay#scsScoringOverlay.scs-score-reference #scsInitialServiceChoice h3{display:flex;align-items:center;gap:8px;margin:10px 0 9px!important;color:#f6f8ff;font:750 17px/1.3 system-ui!important}
+#scsScoringOverlay#scsScoringOverlay.scs-score-reference #scsInitialServiceChoice h3::before{display:none!important}
+#scsScoringOverlay#scsScoringOverlay.scs-score-reference #scsInitialServiceChoice h3 svg{width:24px;height:24px;color:#92c9f4}
+#scsScoringOverlay#scsScoringOverlay.scs-score-reference .scs-first-team-options{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+#scsScoringOverlay#scsScoringOverlay.scs-score-reference #scsInitialServiceChoice [data-first-team]{display:flex!important;flex-direction:column;align-items:center;justify-content:center;gap:5px;min-height:60px;min-width:0;padding:6px 10px 6px 32px!important;border:1.5px solid #779cbd!important;border-radius:13px!important;background:linear-gradient(130deg,#194568,#0e2d4d)!important;color:#fff!important;box-shadow:inset 0 1px 1px #d8efff33!important;font:inherit;opacity:1!important}
+#scsScoringOverlay#scsScoringOverlay.scs-score-reference #scsInitialServiceChoice [aria-pressed="true"]{background:linear-gradient(135deg,#079421,#00520d)!important;border:2px solid #b4fda3!important}
+#scsScoringOverlay#scsScoringOverlay.scs-score-reference #scsInitialServiceChoice [data-first-team]::before{left:12px;width:20px;height:20px;border-color:#d9ebfa}
+#scsScoringOverlay#scsScoringOverlay.scs-score-reference #scsInitialServiceChoice [aria-pressed="true"]::before{background:#f0ffed;color:#007d23;border-color:#edffe5}
+#scsScoringOverlay#scsScoringOverlay.scs-score-reference #scsInitialServiceChoice .scs-first-team-state{padding:2px 9px!important;margin:0;border-radius:14px;font:600 10px/1.3 system-ui!important;color:#eff8ff!important;white-space:nowrap}
+#scsScoringOverlay#scsScoringOverlay.scs-score-reference #scsInitialServiceChoice strong{display:flex;justify-content:center;gap:14px;width:100%;font:700 15px/1.2 system-ui!important;min-width:0}
+#scsScoringOverlay#scsScoringOverlay.scs-score-reference #scsInitialServiceChoice strong>span{min-width:0;overflow-wrap:anywhere}
+#scsScoringOverlay#scsScoringOverlay.scs-score-reference #scsScoreServer{position:relative;display:flex;align-items:center;gap:10px;min-height:39px;margin:0;padding:6px 11px!important;border:1px solid #7297b6;border-radius:13px!important;background:linear-gradient(115deg,#214968,#102e4c)!important;font:700 14px/1.2 system-ui!important;color:#f4f8ff!important}
+#scsScoringOverlay#scsScoringOverlay.scs-score-reference #scsScoreServer::before{display:none!important}
+#scsScoringOverlay#scsScoringOverlay.scs-score-reference #scsScoreServer>svg{width:25px;height:26px;flex:none;color:#d5edff}
+#scsScoringOverlay#scsScoringOverlay.scs-score-reference #scsScoreServer>i{height:23px;border-left:1px solid #8fafc5;margin:0 5px}
+#scsScoringOverlay#scsScoringOverlay.scs-score-reference #scsScoreServer>button{flex:1;min-width:0;min-height:28px;margin:0;padding:0;border:0;background:transparent;color:#f2f8ff;font:700 13px/1.35 system-ui;text-align:left;opacity:1}
+#scsScoringOverlay#scsScoringOverlay.scs-score-reference .scs-reference-server-menu{position:absolute;top:100%;right:0;z-index:10;display:grid;min-width:180px;padding:6px;border:1px solid #79a6c8;border-radius:10px;background:#123b5d}
+#scsScoringOverlay#scsScoringOverlay.scs-score-reference .scs-reference-server-menu button{min-height:44px;padding:8px;border:0;background:transparent;color:white;font:inherit}
+#scsScoringOverlay#scsScoringOverlay.scs-score-reference .scs-score-sheet-layout{display:block!important;margin:0!important;min-width:0}
+#scsScoringOverlay#scsScoringOverlay.scs-score-reference #scsScoreRallyHistory{margin:0!important;padding:0!important;border:0!important;background:transparent!important}
+#scsScoringOverlay#scsScoringOverlay.scs-score-reference #scsScoreRallyHistory>summary{display:none!important}
+#scsScoringOverlay#scsScoringOverlay.scs-score-reference #scsScoreTableWrap{margin:0;border:1px solid #5f86a9!important;border-radius:13px!important;min-height:0!important;background:#103451!important;box-shadow:inset 0 1px 1px #b1dbff33}
+#scsScoringOverlay#scsScoringOverlay.scs-score-reference #scsScoreTable{min-width:100%;width:max-content;border-collapse:separate;border-spacing:0;font-size:13px;color:#edf5ff}
+#scsScoringOverlay#scsScoringOverlay.scs-score-reference #scsScoreTable :is(th,td){height:30px;width:34px;min-width:34px;padding:0;border-color:#6794b955;background:#073779;color:#fff}
+#scsScoringOverlay#scsScoringOverlay.scs-score-reference #scsScoreTable thead th{height:26px;background:#14374f;font-weight:750;color:#eef5ff}
+#scsScoringOverlay#scsScoringOverlay.scs-score-reference #scsScoreTable th:first-child{width:86px;min-width:86px;padding:2px 9px;text-align:left}
+#scsScoringOverlay#scsScoringOverlay.scs-score-reference #scsScoreTable .scs-score-role-cell{left:86px;width:43px!important;min-width:43px!important}
+#scsScoringOverlay#scsScoringOverlay.scs-score-reference #scsScoreTable .scs-score-role-head{width:43px!important;min-width:43px!important}
+#scsScoringOverlay#scsScoringOverlay.scs-score-reference #scsScoreTable .scs-score-role-cell span{width:27px;height:27px;font-size:15px;border:1px solid #80b4ff}
+#scsScoringOverlay#scsScoringOverlay.scs-score-reference #scsScoreTable .scs-score-role-cell.is-server span{background:linear-gradient(#2677ff,#004ce2)}
+#scsScoringOverlay#scsScoringOverlay.scs-score-reference #scsScoreTable .scs-score-role-cell.is-receiver span{background:linear-gradient(#ff355c,#cb0036);border-color:#ff6e91}
+#scsScoringOverlay#scsScoringOverlay.scs-score-reference #scsScoreTable .team-b :is(th,td){background:#840c2d}
+#scsScoringOverlay#scsScoringOverlay.scs-score-reference #scsScoreTable tbody th em{font:600 7px/1.2 system-ui;white-space:nowrap}
+#scsScoringOverlay#scsScoringOverlay.scs-score-reference .scs-pb-history-legend{display:none!important}
+#scsScoringOverlay#scsScoringOverlay.scs-score-reference .scs-score-side-actions{display:grid!important;grid-template-columns:minmax(0,1fr) 38px minmax(0,1fr)!important;grid-template-rows:1fr!important;gap:5px!important;align-items:stretch;width:100%;margin:0!important;padding:0!important}
+#scsScoringOverlay#scsScoringOverlay.scs-score-reference .scs-score-side-actions button:is(#scsScoreAddA,#scsScoreAddB){position:relative;display:grid!important;grid-template-rows:var(--reference-name-height,30px) minmax(56px,1fr) 44px!important;justify-items:center;align-items:center;gap:5px!important;height:auto!important;min-height:clamp(156px,40vw,236px)!important;min-width:0;width:100%;margin:0!important;padding:10px 9px!important;border:1.5px solid #6da7ef!important;border-radius:16px!important;overflow:hidden!important;color:#fff!important;box-shadow:inset 0 1px 1px #e8f5ff55,0 5px 15px #0002}
+#scsScoringOverlay#scsScoringOverlay.scs-score-reference #scsScoreAddA{background:radial-gradient(ellipse at 0 120%,#0964f8 0 35%,transparent 36%),linear-gradient(145deg,#287afa,#0033bb)!important}
+#scsScoringOverlay#scsScoringOverlay.scs-score-reference #scsScoreAddB{background:radial-gradient(ellipse at 0 120%,#ef0849 0 35%,transparent 36%),linear-gradient(145deg,#ff3057,#9b0039)!important;border-color:#fa6082!important}
+#scsScoringOverlay#scsScoringOverlay.scs-score-reference .scs-score-side-actions button>span{display:flex!important;align-items:flex-start;justify-content:center;gap:12px;width:100%;margin:0!important;min-width:0;font:700 clamp(14px,3.7vw,23px)/1.2 system-ui!important;text-align:center}
+#scsScoringOverlay#scsScoringOverlay.scs-score-reference .scs-score-side-actions button>span>span{min-width:0;max-width:50%;overflow-wrap:anywhere}
+#scsScoringOverlay#scsScoringOverlay.scs-score-reference .scs-score-side-actions button>strong{margin:0!important;padding:0!important;align-self:center;line-height:1!important;font:800 clamp(52px,14vw,84px)/1 system-ui!important;color:#fff!important}
+#scsScoringOverlay#scsScoringOverlay.scs-score-reference .scs-score-side-actions button>b{display:flex!important;align-items:center;justify-content:center;width:44px!important;height:44px!important;min-width:44px!important;min-height:44px!important;margin:0!important;padding:0!important;border-radius:50%;background:#e8f4ff!important;color:#1161db!important;font:500 38px/1 system-ui!important;box-shadow:0 1px 3px #fff5}
+#scsScoringOverlay#scsScoringOverlay.scs-score-reference #scsScoreAddB>b{color:#ce124c!important;background:#ffedf2!important}
+#scsScoringOverlay#scsScoringOverlay.scs-score-reference #scsScoreSwap{width:38px;min-width:0;min-height:0;margin:0;padding:0!important;border:1px solid #395e80;border-radius:12px;background:#0d2f4e;color:#e2f4ff;font-size:27px!important;font-weight:400;grid-column:2;grid-row:1}
+#scsScoringOverlay#scsScoringOverlay.scs-score-reference .scs-score-side-actions #scsScoreAddA{grid-column:1;grid-row:1}
+#scsScoringOverlay#scsScoringOverlay.scs-score-reference .scs-score-side-actions #scsScoreAddB{grid-column:3;grid-row:1}
+#scsScoringOverlay#scsScoringOverlay.scs-score-reference .scs-score-side-actions.portrait-reverse #scsScoreAddA{grid-column:3}
+#scsScoringOverlay#scsScoringOverlay.scs-score-reference .scs-score-side-actions.portrait-reverse #scsScoreAddB{grid-column:1}
+#scsScoringOverlay#scsScoringOverlay.scs-score-reference .scs-score-side-actions button:disabled{opacity:1!important}
+#scsScoringOverlay#scsScoringOverlay.scs-score-reference .scs-score-controls{display:flex!important;justify-content:center;align-items:center;gap:0;margin:0!important;padding:0!important;background:transparent}
+#scsScoringOverlay#scsScoringOverlay.scs-score-reference #scsScoreUndo{min-height:32px;margin:0;padding:4px 22px;border:1px solid #648bac;border-radius:10px;background:linear-gradient(#224c6e,#103452);color:#f2f7ff;font:650 13px/1.4 system-ui;box-shadow:inset 0 1px 1px #aaceef33}
+#scsScoringOverlay#scsScoringOverlay.scs-score-reference #scsScoreUndo:disabled{opacity:.75}
+#scsScoringOverlay#scsScoringOverlay.scs-score-reference #scsScoreSetScores{margin:2px 0 4px;padding:12px 9px 10px;border:1px solid #597da0;border-radius:15px;background:linear-gradient(135deg,#123650,#061f3b);color:#eff7ff;box-shadow:inset 0 1px 1px #c5e8ff20}
+#scsScoringOverlay#scsScoringOverlay.scs-score-reference #scsScoreSetScores>strong{display:flex;align-items:center;gap:4px;margin:0 0 10px;font:750 14px/1.3 system-ui;color:#f3f8ff}
+#scsScoringOverlay#scsScoringOverlay.scs-score-reference #scsScoreSetScores>strong::before{content:'🏆';font-size:17px;margin-right:4px}
+#scsScoringOverlay#scsScoringOverlay.scs-score-reference #scsScoreSetScores>strong small{font:500 11px system-ui;color:#a8c5df}
+#scsScoringOverlay#scsScoringOverlay.scs-score-reference #scsScoreSetScores>div{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:7px}
+#scsScoringOverlay#scsScoringOverlay.scs-score-reference #scsScoreSetScores .scs-score-set-score{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;min-height:50px;padding:6px 4px;margin:0;border:1px solid #50769a;border-radius:12px;background:linear-gradient(130deg,#234b6b,#102f4e);color:#f2f8ff;box-sizing:border-box}
+#scsScoringOverlay#scsScoringOverlay.scs-score-reference #scsScoreSetScores .scs-score-set-score.is-active{border:2px solid #3a8eff;padding:5px 3px;background:linear-gradient(130deg,#123e67,#0c2d4c)}
+#scsScoringOverlay#scsScoringOverlay.scs-score-reference #scsScoreSetScores .scs-score-set-score span{font:400 10px system-ui}
+#scsScoringOverlay#scsScoringOverlay.scs-score-reference #scsScoreSetScores .scs-score-set-score strong{font:800 15px system-ui;color:#f3f8ff}
+#scsScoringOverlay#scsScoringOverlay.scs-score-reference .scs-score-scroll-hint{display:none!important}
+#scsScoringOverlay#scsScoringOverlay.scs-score-reference #scsScoreStatus:not(.is-finished){position:absolute!important;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+#scsScoringOverlay#scsScoringOverlay.scs-score-reference #scsScoreSendResult{display:block;width:100%;min-height:46px;margin:4px 0 0;padding:10px;border:1px solid #29d557;border-radius:14px;background:linear-gradient(115deg,#0bc34a,#00a43b);color:#fff;font:750 18px/1.4 system-ui;box-shadow:inset 0 1px 1px #bcffb333}
+#scsScoringOverlay#scsScoringOverlay.scs-score-reference [hidden]{display:none!important}
+#scsScoringOverlay#scsScoringOverlay.scs-score-reference button:focus-visible,#scsScoringOverlay#scsScoringOverlay.scs-score-reference select:focus-visible{outline:3px solid #a5e3ff;outline-offset:3px}
+@media(min-width:500px){#scsScoringOverlay#scsScoringOverlay.scs-score-reference .scs-scoring-shell{padding-left:14px!important;padding-right:14px!important}#scsScoringOverlay#scsScoringOverlay.scs-score-reference #scsReferenceHeader{min-height:70px}#scsScoringOverlay#scsScoringOverlay.scs-score-reference #scsScoreServer{min-height:52px}#scsScoringOverlay#scsScoringOverlay.scs-score-reference #scsScoreTable :is(th,td){height:40px}#scsScoringOverlay#scsScoringOverlay.scs-score-reference #scsInitialServiceChoice [data-first-team]{min-height:82px}#scsScoringOverlay#scsScoringOverlay.scs-score-reference #scsScoreTable thead th{height:32px}}
+
+#scsScoringOverlay#scsScoringOverlay.scs-score-reference #scsInitialServiceChoice .scs-first-team-state::after{content:none!important}
+#scsScoringOverlay#scsScoringOverlay.scs-score-reference #scsScoreSetScores .scs-score-set-score span{color:#c9dff2!important}
+#scsScoringOverlay#scsScoringOverlay.scs-score-reference #scsScoreSwap{position:static!important}
+
+#scsScoringOverlay#scsScoringOverlay.scs-score-reference #scsReferenceHeader [data-reference-back],#scsScoringOverlay#scsScoringOverlay.scs-score-reference .scs-reference-more>summary{width:44px;min-width:44px}
+#scsScoringOverlay#scsScoringOverlay.scs-score-reference #scsScoreSetScores>div:has(>.scs-score-set-score:only-child){grid-template-columns:1fr}
+#scsScoringOverlay#scsScoringOverlay.scs-score-reference #scsScoreUndo::before{content:'↶';font-size:19px;line-height:1;vertical-align:middle;margin-right:8px}
+#scsScoringOverlay#scsScoringOverlay.scs-score-reference #scsScoreSetScores>strong::before{content:'';display:inline-block;flex:none;width:18px;height:18px;background:center/contain no-repeat url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23f1f6ff' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M7 3h10v5a5 5 0 0 1-10 0V3Zm0 2H3v3a4 4 0 0 0 4 4m10-7h4v3a4 4 0 0 1-4 4m-5 1v6m-4 1h8'/%3E%3C/svg%3E")}
+@media(max-width:360px){
+ #scsScoringOverlay#scsScoringOverlay.scs-score-reference #scsReferenceToolbar{gap:6px;padding-left:8px;padding-right:8px;font-size:14px}
+ #scsScoringOverlay#scsScoringOverlay.scs-score-reference #scsReferenceToolbar>svg{width:22px}
+ #scsScoringOverlay#scsScoringOverlay.scs-score-reference #scsReferenceToolbar select{min-width:60px;flex-basis:76px;font-size:12px}
+ #scsScoringOverlay#scsScoringOverlay.scs-score-reference #scsReferenceToolbar>button{min-width:80px;font-size:11px;padding-left:5px;padding-right:5px}
+ #scsScoringOverlay#scsScoringOverlay.scs-score-reference #scsReferenceToolbar>i{margin-left:2px;margin-right:2px}
+ #scsScoringOverlay#scsScoringOverlay.scs-score-reference .scs-reference-rule-lock svg{width:18px}
+}
+/* Full player names stay readable; short names retain the reference's side-by-side treatment. */
+#scsScoringOverlay#scsScoringOverlay.scs-score-reference.scs-score-long-names #scsInitialServiceChoice strong{display:grid;grid-template-columns:minmax(0,1fr);gap:3px;font-size:13px!important;line-height:1.25!important;text-align:center}
+#scsScoringOverlay#scsScoringOverlay.scs-score-reference.scs-score-long-names #scsInitialServiceChoice strong>span{max-width:100%;overflow-wrap:break-word;word-break:normal}
+#scsScoringOverlay#scsScoringOverlay.scs-score-reference.scs-score-long-names .scs-score-side-actions button>span{display:grid!important;grid-template-columns:minmax(0,1fr);gap:4px;font-size:14px!important;line-height:1.25!important}
+#scsScoringOverlay#scsScoringOverlay.scs-score-reference.scs-score-long-names .scs-score-side-actions button>span>span{max-width:100%;width:100%;overflow-wrap:break-word;word-break:normal}
+#scsScoringOverlay#scsScoringOverlay.scs-score-reference.scs-score-long-names #scsScoreTable th:first-child{width:128px;min-width:128px}
+#scsScoringOverlay#scsScoringOverlay.scs-score-reference.scs-score-long-names #scsScoreTable .scs-score-role-cell{left:128px}

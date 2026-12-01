@@ -1,20 +1,11 @@
 {
-  "README.txt": "2a95e9ffa788733fab881a9184c126d5bf5a81840b3aac37214c82cc8ab5f93c",
-  "deployment/SCS-Worker-match-sync.js": "cb750a571d3c95449bd630f1369252962fbf1eb325ad2a429a57b8d80005b827",
-  "deployment/tournament-deletion-verified.sql": "e3c5fc662e53361a7c448f26bc221f4635db549e543af93531dd53bbea16eaf6",
-  "scoring.js": "e3fcb1ec2c6dea07406626196a8dbf2c037902610d304dda2bfd6e6d4188976d",
-  "standalone-scoring.js": "a41ee5557d6ce4f93396f3920a416734882682b7cc93869b91f24d9b1c70e671",
-  "supabase.js": "eb3d542e812dc748fd8517ece12f684888d6d16cb2f60af3253e039f93992835",
-  "sw.js": "d630897b1e9a5f7c9273ca4ac0f2e484e2e95581d9d0392a6c229fa203cce2ee",
-  "tournament-bracket.js": "c205a280ba9c05cbf94e641eff5e47ae0d4fb8229fb818713e85cc8707432f4e",
-  "tournament-local.js": "6a7662d3227a106b3b0c0ab11821f842b2a837bfd281fd4f11d90e6fe7e43a11",
-  "tournament-score-sync.js": "ba9461bfb63abbb667e91d205ae0f31e38804f3f81c538b91afaa68a8c9a53d9",
+  "README.txt": "7f8cf7ad4849a748dfc5906afaa7c730d86f94e279d276851334d8d61aa19978",
+  "scoreboard-reference.css": "334e5b79ddc44cc8aaa8f035758c8f5498f218179bca5bc511bb372502171bda",
+  "scoring.js": "a27a29dc012b809105a76f32f6f8837f8ffa960349f9a09b598d3f59ba0283d5",
+  "sw.js": "4b7207a06ec108ceea84492cd5c5994ce57b77d05a14714f2c22f3b663dc0db5",
   "validation/MATCH-LIFECYCLE.md": "c4d38ecd58b44ed941f45c98160c986b745e04f40bd24d10ce75c56d9c97eb38",
-  "validation/TEST-RESULTS.txt": "88a8bee8e69caebf4b9635b7db172c8d649af1670197cadc79450f753e55eb5a",
-  "validation/client-editors.js": "73ceb4933890915f6e50d1cc7cd0c51f4b3a2acbdc958dea5df283aac1882753",
-  "validation/package.json": "f6aee37a1b0529456ff4192241b5138237b5a9fdb67dd992f5afa2ae6970b973",
-  "validation/shared-fixture.cjs": "f581b2a5e2a45e4b89f6800208432635cb76e518c510b516b27bcced86fa92bb",
-  "validation/tournament-deletion-browser.cjs": "024b6d566bbe547cc628d0366c1cba236d9f00a4c78bfdc4992fd3658528177e",
-  "validation/tournament-deletion.cjs": "7e569f178f05f8e1ca019f46f888118e33b81ee25e31b5deb09c4eb9a82114ff",
-  "validation/tournament-deletion.sql": "a67510fc79a951256d351f1093412d6669c31f24d0100a79289e3db0c2c8e574"
+  "validation/TEST-RESULTS.txt": "82413259ee46814c57d7a55acb824172bf937b1068e5b81575c0b13f562f27c0",
+  "validation/scoreboard-reference-long-names.png": "e0aec4a10802315a4b6866e49bd6a66215c93c76d52782594b7ed4c66cc93c84",
+  "validation/scoreboard-reference-mobile.png": "2a257b399bd9282761e38378a489174667e0cc03d6e6430ac06429616bb74cd1",
+  "validation/scoreboard-reference.cjs": "7fce722524fc44408810f15721f35d3b883116543e5f1844cfbcd9ed8e322635"
 }
