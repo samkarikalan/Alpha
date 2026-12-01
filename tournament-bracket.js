@@ -275,6 +275,7 @@ function koOpenTournamentEvent(id,tab){
 function koRename(){if(!koMain||readonly||koMain.status==='completed')return;var name=prompt('Tournament name',koMain.title||'Tournament');if(name===null)return;name=name.trim();if(!name)return;koMain.title=name;koSaveMain();koHomeRender()}
 function koAddEvent(){if(!koMain)koMainStart();if(koMain.status==='completed')return;window.ScsApi.events.requestEvent({parentTitle:koMain.title,chooseFormat:true,onCreate:function(name,format){if(koMain.events.some(function(e){return e.title.toLowerCase()===name.toLowerCase()})){alert('This event already exists.');return}var id=koId();koMain.events.push({id:id,title:name,format:format||'knockout',teams:0,matches:0,completed:0});koSaveMain();if(format==='group')localStorage.setItem(koEventKey(id),JSON.stringify({title:name,_scsEventFormat:'group',created:false,assistMode:true,config:{groups:0,per:0,knockouts:1,top:2,bottom:1},pool:[],teamDrafts:[],assignments:{},matches:[],started:false}));koOpenEvent(id,'players')}})}
 async function koDeleteCloudRecord(state){
+ if(state&&window.SCSTournamentLocal?.deleteResource&&await window.SCSEventEditor?.enabled?.()){await SCSTournamentLocal.deleteResource(state._scsMainTournament?'knockout':state._scsEventFormat||state._scsTournamentFormat||'knockout',state);return;}
  var id=state&&state._scsCloudTournamentId;
  if(!id)return;
  if(typeof window.dbDeleteTournamentById!=='function')throw new Error('Server delete function unavailable. No local data was deleted.');
@@ -295,8 +296,7 @@ async function koDeleteMain(){if(readonly)return false;
  if(readonly||!koMain)return;
  if(!confirm('Delete the entire tournament "'+koMain.title+'" and ALL its leagues? This cannot be undone.'))return;
  var items=koMain.events.slice();
- try{for(var i=0;i<items.length;i++)await koDeleteCloudRecord(koEventLoad(items[i].id));
- await koDeleteCloudRecord(koMain)}catch(e){alert('Deletion stopped: '+(e.message||'Server error')+'. Refresh before retrying.');return}
+ try{if(window.SCSTournamentLocal?.deleteResource&&await window.SCSEventEditor?.enabled?.())await koDeleteCloudRecord(koMain);else{for(var i=0;i<items.length;i++)await koDeleteCloudRecord(koEventLoad(items[i].id));await koDeleteCloudRecord(koMain);}}catch(e){alert('Deletion stopped: '+(e.message||'Server error')+'. Refresh before retrying.');return}
  items.forEach(function(item){localStorage.removeItem(koEventKey(item.id));localStorage.removeItem(ASSIST_DRAFT_KEY+'-'+item.id)});
  localStorage.removeItem(KO_MAIN_KEY);koMain=null;koActiveId=null;
  if(typeof window.scsReturnToTournamentParent==='function')window.scsReturnToTournamentParent();else close();

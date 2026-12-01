@@ -737,7 +737,8 @@ async function dbDeleteTournamentById(id) {
     const value=candidate.state||{};
     if(value._scsClientTournamentId)_scsTournamentSaveChains.delete(_scsTournamentSaveKey(club.id,candidate.format||row.format,value));
   });
-  for(const target of targets){
+  if(window.SCSTournamentLocal?.deleteResource&&await window.SCSEventEditor?.enabled?.())await SCSTournamentLocal.deleteResource(row.format,{...state,_scsCloudTournamentId:id});
+  else for(const target of targets){
     await sbDelete('tournaments',`id=eq.${encodeURIComponent(target.id)}&club_id=eq.${encodeURIComponent(club.id)}`);
   }
   const deletedIds=new Set(targets.map(target=>String(target.id)));

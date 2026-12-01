@@ -20,12 +20,14 @@ async function saveTournament(score,match,delivery){
  if(!score?.finished||!match)throw Error('Match not completed');
  const ref=match.remoteTournament;
  const source=match.remoteMatch?['live-match',match.remoteMatch.id]:ref?['cloud-tournament',ref.id,ref.matchId]:[match.sessionId,match.groupId||match.game?.ccid||match.game?.tournament_match||match.matchNo||'',match.round||1];
- const club=ref?.clubId||clubId();
+ const club=ref?.clubId||clubId();if(deletedSource({tournamentMatch:true,tournamentSource:source},window.SCSLiveMatches?.values?.()||[]))throw Error('This tournament event was deleted. Its score cannot be saved again.');
  const id='tournament:'+JSON.stringify([club,source,match.pair1||[],match.pair2||[]]);
  const previous=await transact('readonly',s=>s.get(id));
  const record={id,clubId:club,createdAt:previous?.createdAt||new Date().toISOString(),score:Object.assign({},score,{matchTitle:match.matchNo||'Tournament match',tournamentMatch:true,tournamentSource:source,tournamentDelivery:delivery||'pending'})};
  await transact('readwrite',s=>s.put(record));return record;
 }
+function deletedSource(score,matches){const source=score?.tournamentSource;if(!score?.tournamentMatch||!Array.isArray(source))return false;return matches.some(m=>m.deleted===true&&(source[0]==='live-match'?m.id===source[1]:source[0]==='cloud-tournament'?m.tournament_id===source[1]&&String(m.match_key)===String(source[2]):m.source_session_id===source[0]&&[String(m.match_key),String(m.source_key||'')].includes(String(source[1]))));}
+async function purgeDeleted(matches){if(!matches.some(m=>m.deleted))return;const club=clubId(),db=await database();await new Promise((resolve,reject)=>{const tx=db.transaction(STORE,'readwrite'),store=tx.objectStore(STORE),cursor=store.openCursor();cursor.onsuccess=()=>{const c=cursor.result;if(!c)return;if(c.value.clubId===club&&deletedSource(c.value.score,matches))c.delete();c.continue();};tx.oncomplete=()=>{db.close();resolve();};tx.onabort=()=>{db.close();reject(tx.error);};});}
 function escape(s){return String(s||'').replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c];});}
 
 // The existing scoreboard still reads its original four selects. These lightweight
@@ -97,7 +99,7 @@ async function renderHistory(list,onView,isCurrent){
  list.innerHTML='';
  let approvals=new Map();try{approvals=await Promise.race([window.SCSTournamentScores?.historyApprovals(rows.map(r=>r.score)),new Promise(resolve=>setTimeout(()=>resolve(new Map()),1200))])||approvals;}catch(_){}
  if(isCurrent&&!isCurrent())return;
- rows.forEach(function(r){
+ rows=rows.filter(r=>!deletedSource(r.score,window.SCSLiveMatches?.values?.()||[]));rows.forEach(function(r){
   var score=r.score,n=score.names||[],sets=score.completedSets||[],wins=score.setWins||[0,0],winner=wins[0]>wins[1]?'left':'right';
   var summary=sets.map(function(x){return (x.score||[]).join('–');}).join(' | ');
   var card=document.createElement('div');
@@ -128,5 +130,5 @@ function close(){
  if(title&&previousTitle!==null&&title.textContent==='Score a Match')title.textContent=previousTitle;
  previousTitle=null;
 }
-window.SCSStandalone={show:show,renderHistory:renderHistory,save:save,saveTournament:saveTournament,newMatch:newMatch,close:close,prepareSetup:prepareSetup,collectSetup:collectSetup,resetSetup:resetSetup};
+window.SCSStandalone={purgeDeleted:purgeDeleted,show:show,renderHistory:renderHistory,save:save,saveTournament:saveTournament,newMatch:newMatch,close:close,prepareSetup:prepareSetup,collectSetup:collectSetup,resetSetup:resetSetup};
 })();
