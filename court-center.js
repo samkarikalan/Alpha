@@ -112,7 +112,7 @@ async function bracket(ro){if(!session)return;try{session=await latestSession()}
 async function openLiveBracket(){try{var fresh=await findSession();if(!fresh||!fresh.rounds_data||!fresh.rounds_data[0]||!fresh.rounds_data[0].tournament){alert('No live tournament bracket for your club.');return;}session=fresh;bracket(true)}catch(e){alert(e.message||'Could not load live tournament bracket')}}
 function tournamentGame(id){return games().find(function(g){return Number(g.tournament_match)===Number(id)})}
 async function updateTournamentScoringRules(tournament,rules){
- if(typeof window.scsTournamentCanManage==='function'&&!window.scsTournamentCanManage())throw Error('Organiser access is required.');
+ if(typeof window.scsTournamentCanManage==='function'&&!window.scsTournamentCanManage()&&!window.SCSEventEditor?.proofFor?.(session?.rounds_data?.[0]?.tournament))throw Error('Organiser access is required.');
  var active=session,round=active&&active.rounds_data&&active.rounds_data[0];
  if(!round||!round.tournament||!sameTournament(tournament,round.tournament)){var local=readLocalSession();active=local&&local.rounds_data&&local.rounds_data[0]&&local.rounds_data[0].tournament&&sameTournament(tournament,local.rounds_data[0].tournament)?local:await findTournamentSession(tournament);if(!active)return true;session=active}
  var fresh=await latestSession(),r=fresh.rounds_data&&fresh.rounds_data[0];if(!r||!r.tournament||!sameTournament(tournament,r.tournament))throw Error('Tournament court session changed. Reopen the event.');
