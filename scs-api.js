@@ -93,9 +93,9 @@ api.events.homePage=function({title='',events=[],activeEventId=null,viewOnly=fal
 // host's tournament-specific logic separate from the shared Home presentation.
 api.events.mountHome=function(root,options={}){
  if(!root)throw Error('Tournament Home host is required');
- root.classList.add('scs-api-home-host');if(!options.viewOnly)window.SCSTournamentLocal?.editorView?.(options.courtDashboard?.parentState?.(),root);
+ root.classList.add('scs-api-home-host');
  api.eventIdentity?.clear(root);root.innerHTML=api.events.homePage(options);
- queueMicrotask(()=>{api.events.styleCards(root,options);window.SCSTournamentCourts?.mount(root,options);api.events.bindDestinations(root,options);window.SCSWorkspaceBounds?.commit();});
+ queueMicrotask(()=>{api.events.styleCards(root,options);window.SCSTournamentCourts?.mount(root,options);api.events.bindDestinations(root,options);window.SCSTournamentLocal?.editorHome?.(root,options);window.SCSWorkspaceBounds?.commit();});
  return root;
 };
 // Only a page's own uncached read may show a loader. Cached navigation stays immediate.
@@ -214,7 +214,7 @@ api.events.styleCards=function(root,options={}){
  };
  root._scsEventCardSelection={select};
  select(savedSelection?(cards.some(c=>c.dataset.eventCardId===savedSelection)?savedSelection:cards[0]?.dataset.eventCardId):options.activeEventId||cards[0]?.dataset.eventCardId);
- if(!root._scsEventCardSelectListener){root._scsEventCardSelectListener=true;root.addEventListener('click',event=>{const card=event.target.closest('.scs-event-filled-card');if(!card||!root.contains(card)||event.target.closest('.scs-event-card-menu,details,summary'))return;const toggle=event.target.closest('[data-select-event-card]');if(toggle||card.classList.contains('is-compact-event')){event.preventDefault();event.stopImmediatePropagation();root._scsEventCardSelection?.select(card.dataset.eventCardId);}},true);}
+ if(!root._scsEventCardSelectListener){root._scsEventCardSelectListener=true;root.addEventListener('click',event=>{const card=event.target.closest('.scs-event-filled-card');if(!card||!root.contains(card)||event.target.closest('.scs-event-card-menu,details,summary,[data-editor-home-control]'))return;const toggle=event.target.closest('[data-select-event-card]');if(toggle||card.classList.contains('is-compact-event')){event.preventDefault();event.stopImmediatePropagation();root._scsEventCardSelection?.select(card.dataset.eventCardId);}},true);}
 
 };
 api.events.bindDestinations=function(root,options={}){
