@@ -673,7 +673,7 @@ function tournamentBottomNav(assisting){
  const active=assisting?(assistStep===1?'event':assistStep>=2?'tournament':'event'):tab==='event'||tab==='players'?'event':tab==='match'?'match':'tournament';
  return ScsApi.navigation.bottom({active,attribute:'data-group-nav',ariaLabel:'Group Stage + Knockout sections',tournamentName:groupMain?.title||'',eventName:title});
 }
-function render(){if(!viewOnly&&!started&&!groupHome&&!assistMode&&['main','match','groups','knockouts'].includes(tab)&&groupEventSetupIssues(false).length)tab='event';if(el()&&window.ScsApi?.tournamentAccess)ScsApi.tournamentAccess.attach(el(),viewOnly);
+function render(){if(!viewOnly&&!groupHome)window.SCSTournamentLocal?.editorViewById?.(cloudTournamentId,el());if(!viewOnly&&!started&&!groupHome&&!assistMode&&['main','match','groups','knockouts'].includes(tab)&&groupEventSetupIssues(false).length)tab='event';if(el()&&window.ScsApi?.tournamentAccess)ScsApi.tournamentAccess.attach(el(),viewOnly);
 if(!el())return;
 if(groupHome){groupHomeRender();return;}
 const assisting=!viewOnly&&assistMode&&!started;

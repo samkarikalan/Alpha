@@ -1,58 +1,31 @@
-Rev1 - Confirmed event courts and editor-token merge fix
+REV1 — ONE EDITING DEVICE PER EVENT
 
-WHAT CHANGED
-Published parent tournaments now obtain court allocations from the server
-court service. They no longer silently calculate an independent local pool.
-All existing binding and match transport rules remain unchanged.
+Database is prepared
+The additive rev1_event_editor_leases migration was applied to SCSTDB on 2026-12-01. Its transactional before/after checks confirmed that tournaments, sessions, live matches and private match passwords were unchanged. deployment/event-editors-verified.sql is a reference copy; do not run it again for this project.
 
-Group, Team and Knockout check a selected court against the current
-server-confirmed allocation before saving a new assignment. Changed courts
-are rejected with an explanation and the displayed court list is updated.
-The server still enforces occupancy when the match is published, so another
-device winning a simultaneous race cannot create two accepted assignments.
-Unpublished drafts remain local and do not need setup records on the server.
+Deploy this update
+1. Replace the eight JavaScript files at the archive root in your existing app repository and publish GitHub Pages as usual. Do not replace the whole repository or remove existing files.
+2. Upload deployment/SCS-Worker-match-sync.js to your EXISTING SCS application Worker using your Worker uploader. Do not create another Worker.
+3. In that Worker's Settings > Variables and Secrets, add a Text variable:
+   SCS_EVENT_EDITOR_LOCKS = 1
+   Save and deploy it.
+4. Keep SCS_TOURNAMENT_DB = separate and SCS_TOURNAMENT_WRITES_PAUSED = 0, with the existing SCSTDB URL and service-role secret. No new keys are needed. Never put the service-role key in GitHub/app files.
+5. Reload the Tournament app on every editing phone/tab after both deployments. Older app versions cannot write while the lock is enabled and must reload.
 
-The current parent allocation wins over an old localStorage snapshot.
-The controller also refreshes its parent reference when a draft receives
-its permanent local UUID.
+The database migration alone does not activate the feature. Worker + app + the flag are required. Deployment to Cloudflare/GitHub was not performed by this update.
 
-_scsViewToken is an editor-origin value. Three-way merging now ignores its
-scalar differences, just as outgoing field changes already exclude it.
-Actual user-field conflicts are still retained for review.
+Behavior
+- Opening an event acquires its editing lease. The banner says "Editing on this device".
+- Other devices viewing that event show the current holder and are read-only. Group and Knockout stages of the same event share one lease. A different event can have a different editing device.
+- Try editing acquires a released/expired lease. Take over editing requires confirmation, invalidates the previous device's fence, reads the server master and retains older unsent event work locally for review. It does not upload the old device's entire snapshot.
+- Each editing session has its own fence, even for two phones/tabs signed into the same account. Delayed writes from an old owner are rejected inside the same database transaction as the proposed change.
+- The lease renews every 20 seconds and expires after 90 seconds without renewal. Leaving an event releases it when there is no unsent work; closing the page attempts release. Expiry handles interrupted connections. A takeover does not erase unsent work.
+- Scoreboard score submission continues separately under the existing match-password, revision and approved-result checks. Assigning/reassigning matches, password changes and result approval require the current event editor.
+- Shared court changes still use the server's confirmed allocation, occupancy rules and version checks. Locks do not create missing court allocations or move an old queued match to a guessed court. A genuine unallocated/occupied court still needs the organizer to resolve it.
+- The server remains master. Changes use existing deltas and version checks; different devices continue receiving server updates. A lock prevents concurrent editing of one event; it does not replace the existing sync protocol.
+- Legacy pending work is retained for explicit Sync/review, rather than silently replayed under a new session. Takeover archives old unsent setup/organizer actions; it never archives or drops a pending score submission. Details > Download local backup includes retained review archives.
 
-INSTALL
-Replace these SIX app files, keeping the existing repository paths:
-- tournament-local.js
-- event-court-pool.js
-- group-tournament.js
-- team-tournament.js
-- tournament-bracket.js
-- sw.js
+Scope
+Rev1 only. Earlier module-login routing and card behavior are retained. This change addresses editor concurrency, not the separate main-account authentication/security findings from the prior audit.
 
-Deploy your app files normally, then reload/reopen the Tournament app.
-This update builds on the Rev1 shared-server-master update.
-
-No new database migration, token or database switch is required.
-If you already deployed the Worker from the shared-server-master package,
-you do not need another Worker deployment. The unchanged current Worker is
-included under deployment/ for convenience if that deployment is outstanding.
-Upload only deployment/SCS-Worker-match-sync.js through your Worker uploader;
-the six app files belong in your website repository, not in the uploader.
-
-AFTER RELOADING
-Tap Sync to retry the internal editor-token conflict.
-A previously queued match assigned to a court genuinely outside the server
-allocation is retained. Open its match menu, choose Reassign and select an
-allocated free court, then Sync. The update never guesses a new court,
-changes a match identity, discards a score, or edits an approved result.
-
-VALIDATION
-The included test log covers the full regression suite, real Worker/SQL
-fixtures, native Group/Team/Knockout assignment, ordinary rounds, match
-passwords, final score/approval locks, automatic master receiving and
-concurrent field edits. New tests reproduce a court changing on another
-device while an assignment popup is open, a server outage, stale cached
-allocation, unpublished draft UUID changes and internal-token merge conflicts.
-Tests use isolated data and simulated network responses, not production edits.
-
-This package is prepared and tested. The app files have not been deployed.
+Files at archive root are app deployment files. deployment contains the complete Worker and SQL reference. validation contains test evidence and source modules, not additional browser files to upload.

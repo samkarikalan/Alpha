@@ -93,7 +93,7 @@ api.events.homePage=function({title='',events=[],activeEventId=null,viewOnly=fal
 // host's tournament-specific logic separate from the shared Home presentation.
 api.events.mountHome=function(root,options={}){
  if(!root)throw Error('Tournament Home host is required');
- root.classList.add('scs-api-home-host');
+ root.classList.add('scs-api-home-host');if(!options.viewOnly)window.SCSTournamentLocal?.editorView?.(options.courtDashboard?.parentState?.(),root);
  api.eventIdentity?.clear(root);root.innerHTML=api.events.homePage(options);
  queueMicrotask(()=>{api.events.styleCards(root,options);window.SCSTournamentCourts?.mount(root,options);api.events.bindDestinations(root,options);window.SCSWorkspaceBounds?.commit();});
  return root;
