@@ -10,6 +10,7 @@
   async function loadAccess() { return access; }
 
   function currentRole() {
+    if(window.SCSSportContext?.appModule==='tournaments')return 'tournament';
     var selected = localStorage.getItem(ACTIVE_KEY);
     return (selected === 'manager' || selected === 'tournament') && access.manager ? selected : 'member';
   }
@@ -213,9 +214,21 @@
   }
 
   async function routeAfterLogin() {
-    if(window.SCSSportContext?.appModule==='tournaments'){showChooser();return true;}
-    if(window.SCSSportContext?.appModule==='scoreboard'&&window.SCSScoreboardApp){await SCSScoreboardApp.showHome();return true;}
+    var moduleName=window.SCSSportContext?.appModule||'shared';
+    if(moduleName==='tournaments'){
+      sessionStorage.removeItem('scs_pending_workspace');
+      await selectRole('tournament');return true;
+    }
+    if(moduleName==='scoreboard'){
+      sessionStorage.removeItem('scs_pending_workspace');closeChooser();
+      if(!window.SCSScoreboardApp&&document.readyState==='loading')await new Promise(resolve=>document.addEventListener('DOMContentLoaded',resolve,{once:true}));
+      if(!window.SCSScoreboardApp)throw Error('Scoreboard is still loading. Reopen the Scoreboard app.');
+      await SCSScoreboardApp.showHome();return true;
+    }
     await loadAccess(true);
+    if(moduleName==='badminton'||moduleName==='pickleball'){
+      await selectRole(currentRole()==='manager'?'manager':'member');return true;
+    }
     // Do not recreate the chooser when another login callback finishes after
     // the user already selected a workspace in this tab.
     // Each app launch starts at SCS Welcome. A remembered workspace must not
