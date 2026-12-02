@@ -1,0 +1,25 @@
+Rev1 event-specific workload and single-chart modes
+
+DEPLOY
+Upload these five files to the existing GitHub app root, preserving filenames:
+  tournament-courts.js
+  tournament-rev1.css
+  tournament-local.js
+  scoring.js
+  sw.js
+No Worker upload, SQL migration or environment-variable change is required. Keep the existing Rev1 password-enabled Worker. Reload Tournament and Scoreboard after deployment. Do not clear site data or pending changes.
+
+USE
+Overview retains one circle. Switch Matches / Workload / Courts and choose All events or a particular event. Matches shows factual status counts including planned stages. Workload shows remaining estimated court-time by event; select an event for Group, KO1, KO2 and Final stage detail. Courts shows occupied/idle allocations and feasible additional court demand. The additional-court hint is a feasible suggestion, not an allocation, reservation, or guaranteed maximum.
+
+Settings -> Event match durations lets the tournament admin set minutes per whole match for each event's stages. Include normal changeover in the estimate. These settings use the same protected durable server sync as tournament setup; the message distinguishes local saving from a server-confirmed receipt.
+
+LEARNING
+Only completed timed matches from the SAME EVENT, SAME STAGE and SAME SCORING FORMAT/POINTS TARGETS are used. Require at least 3 valid samples; use the median. Gold never learns from Silver. Stage estimates remain fallbacks, including for a Final that lacks enough samples. Unsaved defaults are explicitly labeled Default estimate: 15 minutes for 1 set, 30 for best-of-three; these are editable whole-match defaults, not a claim of measured duration.
+
+Existing older scores do not contain reliable start/finish timing, so they are not retroactively treated as timing samples. New tournament scores capture timing going forward. The finish timestamp is captured when scoring finishes, before delayed submission/approval, and is preserved in the durable score payload. Legacy partial recordings, manual results/corrections, clock reversals, durations outside 2-180 minutes and recorded idle gaps longer than 10 minutes are excluded. There is no explicit pause clock; timing remains an estimate. Ongoing workload uses elapsed time and completed/current sets, stays positive until play finishes, and contributes no playing workload after result submission.
+
+Future knockout matches are included from configured qualifier counts; a generated bracket replaces its forecast without double-counting. A final is separated from the knockout budget rather than added again. Best-of-three duration is a whole-match estimate and is not multiplied by three again.
+
+VALIDATION
+Event-only learning, scoring-rule/stage isolation, fallback settings, planned/generated totals, byes/finals, in-progress work, player-disjoint court demand and one-circle rendering tested. Actual mobile browser mode switches, per-event duration save/server persistence, password/lease behavior and scoring/assignment/ordinary-round lifecycle regressions tested. Source tests are in match-sync/tests.
