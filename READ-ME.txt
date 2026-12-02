@@ -1,10 +1,7 @@
-TOURNAMENT FIVE-MINUTE REFRESH UPDATE
+COMPACT COURTS AND UPCOMING MATCHES
 
-Upload these eight files to the same folder as your existing app and deploy the frontend.
-No Cloudflare Worker deployment or SQL changes are required.
+Deploy the three app files in this archive over the existing app. Requires the prior five-minute refresh update. No Worker or SQL changes.
 
-Automatic Tournament data refresh now uses a five-minute interval. Manual Sync and Refresh still run immediately. Opening the app initially still loads server data. Saves and durable pending-write retries still run immediately; action checks before assigning/scoring remain authoritative.
+Assign matches now shows compact court rows with event/stage/match, player pairs and status. Tap a court for match details or free-court allocation information. Below, upcoming matches appear as compact rows with player pairs and readiness. Tap to view the full match card. Ready unassigned matches offer Assign + Start through the existing fenced native assignment workflow. Waiting matches explain their blocker and cannot be assigned. Current and finished matches are under a collapsed disclosure, with status/event filters retained.
 
-Active editing-lock renewals remain separate (about every 20 seconds for the existing 90-second lease) so an active editor does not unexpectedly lose editing access. Viewer lock status and denied automatic acquisition are throttled; tap the card refresh icon to check immediately.
-
-Other modules retain their configured automatic intervals. The service-worker version is updated so the changed frontend files can load after deployment.
+Existing authoritative allocation checks, editing passwords/locks, scoring and approval rules, and five-minute background refresh are preserved. Manual Refresh is immediate.

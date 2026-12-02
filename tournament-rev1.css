@@ -528,3 +528,35 @@ body.app-light :is(#scsGroupTournament#scsGroupTournament,#scsTeamTournament#scs
 :is(#scsGroupTournament,#scsTeamTournament,#scsTournamentOverlay) .scs-duration-settings .scs-duration-row label>span{color:#d8edff!important;font-size:13px!important}
 :is(#scsGroupTournament,#scsTeamTournament,#scsTournamentOverlay) .scs-duration-settings .scs-duration-row input{background:#103656!important;color:#fff!important;border:1px solid #35b8ef!important}
 :is(#scsGroupTournament,#scsTeamTournament,#scsTournamentOverlay) .scs-duration-settings .scs-duration-row label:last-child input{background:#104435!important;border-color:#57dc8a!important}
+
+/* Compact court and upcoming match lists; full details open on demand. */
+.scs-compact-court-list,.scs-compact-match-list{display:grid;gap:10px;margin:14px 0 24px}
+.scs-compact-court,.scs-compact-match{appearance:none;width:100%;display:flex;align-items:center;gap:10px;text-align:left;color:#edf6ff;background:linear-gradient(115deg,#163d5e,#08233e);border:1px solid #49759e;border-radius:12px;padding:12px;font:inherit;min-width:0;box-shadow:0 3px 9px #0002;cursor:pointer}
+.scs-compact-court{padding:0;gap:10px;min-height:62px;overflow:hidden}
+.scs-compact-court-number{display:flex;align-items:center;align-self:stretch;flex:0 0 68px;padding:12px 8px;background:#164563;font-size:14px}
+.scs-compact-match-copy{display:grid;gap:5px;flex:1;min-width:0}
+.scs-compact-match-copy>strong{font-size:14px;line-height:1.35;overflow-wrap:anywhere}
+.scs-compact-match-copy>small{font-size:12px;line-height:1.4;color:#bed1e4;overflow-wrap:anywhere}
+.scs-compact-badge{flex:none;border:1px solid #62a79f;border-radius:18px;padding:6px 8px;font-size:10px;font-weight:700;color:#d4f8ee;background:#32605c;white-space:nowrap;text-transform:uppercase;letter-spacing:.15px}
+.scs-compact-court>.scs-compact-badge{margin-right:10px}
+.scs-compact-court[data-court-state=playing] .scs-compact-badge,.scs-compact-match[data-match-state=playing] .scs-compact-badge{background:#145080;border-color:#47b8f1;color:#d8f3ff}
+.scs-compact-court[data-court-state=assigned],.scs-compact-match[data-match-state=ready]{border-color:#4ed5c8}
+.scs-compact-match[data-match-state=ready] .scs-compact-badge{background:#06554e;border-color:#4ed5c8}
+.scs-compact-court[data-court-state=approval] .scs-compact-badge,.scs-compact-match[data-match-state=approval] .scs-compact-badge{background:#615020;border-color:#f1c55d;color:#fff0b2}
+.scs-compact-match[data-match-state=waiting]{background:#132f46;border-color:#3f5872}
+.scs-compact-match-copy>.scs-compact-reason{color:#e4ca91}
+.scs-compact-court:focus-visible,.scs-compact-match:focus-visible{outline:3px solid #69e2d6;outline-offset:3px}
+.scs-other-matches{margin:24px 0;color:#c7dcec}.scs-other-matches>summary{padding:12px 0;cursor:pointer;font-weight:650}
+#scsTournamentMatchDetails .scs-status-review-dialog{width:min(540px,calc(100vw - 24px));max-height:85dvh;overflow:auto;border:2px solid #54d8ce;border-radius:22px;background:linear-gradient(140deg,#103650,#061d35);color:#edf6ff;box-sizing:border-box}
+#scsTournamentMatchDetails .scs-tm-status-card{margin:12px 0}
+#scsTournamentMatchDetails .scs-popup-assign{background:linear-gradient(110deg,#0a94e7,#0763ce);color:white;border:1px solid #58ccff;font-weight:750}
+.scs-court-empty-status{font-size:24px;font-weight:700;color:#7ce5bd}
+@media(max-width:360px){.scs-compact-court{gap:6px}.scs-compact-court-number{flex-basis:56px;font-size:12px}.scs-compact-court>.scs-compact-badge{margin-right:6px}.scs-compact-badge{font-size:9px;padding:5px}.scs-compact-match-copy>strong{font-size:13px}}
+.scs-compact-assignment-page{background:#0b2742;color:#edf6ff;padding:16px 14px;border-radius:14px;box-sizing:border-box}
+.scs-compact-assignment-page>p,.scs-compact-assignment-page [data-assign-status],.scs-compact-assignment-page .scs-tournament-assignment-summary{color:#bbcee2;line-height:1.5}
+.scs-compact-assignment-page .scs-tournament-assignment-filter{color:#c9d9e9}
+#scsTournamentMatchDetails .scs-status-match-foot>span{color:#bbcee2}
+.scs-compact-assignment-page label.scs-tournament-assignment-filter{color:#c9d9e9!important}
+.scs-compact-assignment-page select{background:#102e4b;color:#edf6ff;border:1px solid #527497;border-radius:10px}
+.scs-compact-assignment-page [data-assign-refresh]{background:#173f62;color:#d9f6ff;border:1px solid #5a8aad;border-radius:10px;min-height:44px;padding:8px 12px;font:inherit;cursor:pointer}
+[data-rev1-home-view=assign] [data-scs-workspace-content]{background:#061d35}
