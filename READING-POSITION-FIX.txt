@@ -1,0 +1,18 @@
+Rev1 Tournament reading-position fix
+
+Upload the seven app files to their existing GitHub app-root paths:
+  scs-api.js
+  tournament-courts.js
+  tournament-local.js
+  group-tournament.js
+  team-tournament.js
+  tournament-bracket.js
+  sw.js
+
+Reload Tournament after deployment. No Worker, SQL or environment-variable change is required. Keep browser storage and pending work.
+
+This includes the previous tab-retention fixes. A server refresh now retains both the selected tab and the reading position inside it. The actual scrolling workspace can be replaced/reparented during a redraw, so restoring the old element's scrollTop alone was insufficient. Restored tabs also still executed a scroll-to-top instruction; that path is now reserved for deliberate navigation.
+
+The shared restoration captures a visible match/card/section and its position, then restores it after the workspace layout and tab have been rebuilt. If rows appear above it, the offset adjusts to keep that content in view. If the anchor no longer exists, the available scroll offset is the fallback. Nested bracket/matrix offsets are also retained. New pointer/wheel/touch input, scroll keys or navigation cancel an older queued restoration, so the app does not fight the user.
+
+Verified against a real mobile workspace: replacing the scrolling container, inserting two rows above the reader, keeping the same visible match, retaining Settings scroll through three Home remounts, and cancelling stale restoration after a user scroll or new navigation. Existing tab, master propagation, workload/settings and editor-lock tests also pass. Full sync/scoring regression results are checked before release.

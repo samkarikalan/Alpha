@@ -8,6 +8,17 @@ api.buttons=api.buttons||{};
 api.navigation=api.navigation||{};
 api.events=api.events||{};
 let tournamentNavigationVersion=0;api.events.navigationVersion=()=>tournamentNavigationVersion;document.addEventListener('click',e=>{if(e.target.closest?.('nav button,[role="tab"],[data-team-nav],[data-group-nav],[data-tm-nav],[data-ko-nav],[data-rev1-open],[data-open-event-stage],[data-open-event],[data-ko-open-event],[data-select-event-card],[data-close],[data-action="close"],#scsTournamentSideMenu button'))tournamentNavigationVersion++;},true);
+// Preserve the visible content, not just a tab's numeric scroll offset.
+let viewportIntent=0;for(const name of ['wheel','touchmove','pointerdown'])document.addEventListener(name,()=>viewportIntent++,{capture:true,passive:true});document.addEventListener('keydown',e=>{if(['PageUp','PageDown','Home','End','ArrowUp','ArrowDown',' '].includes(e.key))viewportIntent++;},true);
+const viewportCandidates='[data-progress-event],[data-event-card-id],[data-assignment-key],[data-tournament-court],[data-match-id],[data-group-court-card],[data-tm-id],fieldset,h2,h3,h4,h5';
+function viewportIdentity(root){return JSON.stringify([root.dataset.eventIdentity||'',root.dataset.rev1HomeView||'',Array.from(root.querySelectorAll('[aria-current="page"],[data-tm-tab][aria-selected="true"],[data-tab].active,[data-matchtab].active')).map(n=>['data-group-nav','data-team-nav','data-tm-nav','data-tm-tab','data-tab','data-matchtab'].map(k=>n.getAttribute(k)||'').join(':'))]);}
+function viewportKey(node){for(const name of ['data-progress-event','data-event-card-id','data-assignment-key','data-tournament-court','data-match-id','data-group-court-card','data-tm-id'])if(node.hasAttribute(name))return [name,node.getAttribute(name)];return ['text',node.tagName,(node.tagName==='FIELDSET'?node.querySelector('legend')?.textContent:node.textContent)?.trim().replace(/\s+/g,' ')||''];}
+api.events.captureViewport=function(root){if(!root?.isConnected||root.hidden)return null;const previous=root._scsViewportSnapshot;if(previous&&!previous.finished&&previous.navigation===tournamentNavigationVersion&&previous.intent===viewportIntent&&(root._scsViewportRestorePending||previous.identity===viewportIdentity(root)))return previous;
+ const selectors=['@root','[data-scs-workspace-content]','.scs-gt-sheet','.scs-team-sheet','#scsTmScroll','.scs-team-matrix-scroll','.scs-gt-matrix-scroll'],seen=new Set(),panes=[];
+ for(const selector of selectors){const node=selector==='@root'?root:root.querySelector(selector);if(!node||seen.has(node)||!node.clientHeight||node.scrollHeight<=node.clientHeight&&node.scrollWidth<=node.clientWidth&&!node.scrollTop&&!node.scrollLeft)continue;seen.add(node);const rect=node.getBoundingClientRect();const anchor=Array.from(node.querySelectorAll(viewportCandidates)).filter(n=>{const r=n.getBoundingClientRect();return r.height>0&&r.bottom>rect.top+2&&r.top<rect.bottom-2;}).sort((a,b)=>Math.abs(a.getBoundingClientRect().top-rect.top)-Math.abs(b.getBoundingClientRect().top-rect.top))[0];panes.push({selector,top:node.scrollTop,left:node.scrollLeft,anchor:anchor?{key:viewportKey(anchor),offset:anchor.getBoundingClientRect().top-rect.top}:null});}
+ const snapshot={navigation:tournamentNavigationVersion,intent:viewportIntent,identity:viewportIdentity(root),finished:false,restore(){if(snapshot.finished||root._scsViewportSnapshot!==snapshot||!root.isConnected||root.hidden||snapshot.navigation!==tournamentNavigationVersion||snapshot.intent!==viewportIntent)return;if(viewportIdentity(root)!==snapshot.identity)return;snapshot.applied=true;for(const saved of panes){let node=saved.selector==='@root'?root:root.querySelector(saved.selector);if(saved.selector==='@root'&&node.scrollHeight<=node.clientHeight&&saved.top)node=root.querySelector('[data-scs-workspace-content]')||node;if(!node)continue;node.scrollTop=saved.top;node.scrollLeft=saved.left;if(saved.anchor){const anchor=Array.from(node.querySelectorAll(viewportCandidates)).find(n=>JSON.stringify(viewportKey(n))===JSON.stringify(saved.anchor.key)&&n.getClientRects().length);if(anchor&&anchor.getClientRects().length)node.scrollTop+=anchor.getBoundingClientRect().top-node.getBoundingClientRect().top-saved.anchor.offset;}}}};root._scsViewportSnapshot=snapshot;return snapshot;};
+api.events.restoreViewport=function(root){const saved=root?._scsViewportSnapshot;if(!saved)return;saved.restore();requestAnimationFrame(()=>{saved.restore();requestAnimationFrame(()=>{saved.restore();if(saved.applied&&!root._scsViewportRestorePending)saved.finished=true;});});};
+api.events.preserveViewport=function(root,change){const saved=api.events.captureViewport(root);const finish=()=>{window.SCSWorkspaceBounds?.commit?.();if(saved)api.events.restoreViewport(root);};try{const result=change();if(result?.then)return result.finally(finish);finish();return result;}catch(e){finish();throw e;}};
 // Viewer access survives rerenders; mutation controls never become interactive.
 api.tournamentAccess={attach(root,viewer){
  if(!root)return;
@@ -93,10 +104,10 @@ api.events.homePage=function({title='',events=[],activeEventId=null,viewOnly=fal
 // One Home mounting path for Team, Knockout and Group. Keep the original
 // host's tournament-specific logic separate from the shared Home presentation.
 api.events.mountHome=function(root,options={}){
- if(!root)throw Error('Tournament Home host is required');root._scsCourtDashboard?.dispose();
+ if(!root)throw Error('Tournament Home host is required');if(root.classList.contains('scs-api-home-host')){api.events.captureViewport(root);root._scsViewportRestorePending=true;}root._scsCourtDashboard?.dispose();
  root.classList.add('scs-api-home-host');
  api.eventIdentity?.clear(root);root.innerHTML=api.events.homePage(options);
- const homeRevision=root._scsHomeRevision=(root._scsHomeRevision||0)+1;queueMicrotask(()=>{if(root._scsHomeRevision!==homeRevision||!root.isConnected||!root.classList.contains('scs-api-home-host'))return;api.events.styleCards(root,options);window.SCSTournamentCourts?.mount(root,options);api.events.bindDestinations(root,options);window.SCSTournamentLocal?.editorHome?.(root,options);window.SCSWorkspaceBounds?.commit();});
+ const homeRevision=root._scsHomeRevision=(root._scsHomeRevision||0)+1;queueMicrotask(()=>{if(root._scsHomeRevision!==homeRevision||!root.isConnected||!root.classList.contains('scs-api-home-host'))return;api.events.styleCards(root,options);window.SCSTournamentCourts?.mount(root,options);api.events.bindDestinations(root,options);window.SCSTournamentLocal?.editorHome?.(root,options);window.SCSWorkspaceBounds?.commit();api.events.restoreViewport(root);});
  return root;
 };
 // Only a page's own uncached read may show a loader. Cached navigation stays immediate.
@@ -106,7 +117,7 @@ api.events.mountHome=function(root,options={}){
   if(!state.timer)state.timer=setTimeout(()=>{state.timer=null;if(state.count&&root.isConnected&&!root.hidden){root.classList.add('scs-page-loading');root.setAttribute('aria-busy','true');}},120);
   let done=false;return ()=>{if(done)return;done=true;state.count--;if(!state.count){clearTimeout(state.timer);state.timer=null;root.classList.remove('scs-page-loading');root.removeAttribute('aria-busy');}};
  }
- api.loading={begin,async run(root,read){const end=begin(root);try{return await read();}finally{end();}},preserve(root,render){const selectors=['[data-scs-workspace-content]','.scs-gt-sheet','.scs-team-sheet'];const positions=selectors.map(selector=>({selector,top:root?.querySelector(selector)?.scrollTop||0}));const result=render();requestAnimationFrame(()=>{if(!root?.isConnected)return;for(const item of positions){const pane=root.querySelector(item.selector);if(pane)pane.scrollTop=item.top;}});return result;}};
+ api.loading={begin,async run(root,read){const end=begin(root);try{return await read();}finally{end();}},preserve(root,render){return api.events.preserveViewport(root,render);}};
 })();
 // Feedback changes paint only; navigation and touch scrolling remain untouched.
 (function(){const scope='#scsTournamentPersistentHeader,#scsTournamentManager,#scsTournamentContinue,#scsGroupTournament,#scsTeamTournament,#scsTournamentOverlay',pick=target=>{const node=target.closest?.('button,a,summary,[role="button"]');return node&&node.closest(scope)&&!node.disabled&&node.getAttribute('aria-disabled')!=='true'?node:null;};let active=null,release=null,startX=0,startY=0;function clear(){clearTimeout(release);active?.classList.remove('scs-press-feedback');active=null;}function press(node){clear();active=node;active.classList.add('scs-press-feedback');}document.addEventListener('pointerdown',e=>{const node=pick(e.target);if(node){startX=e.clientX;startY=e.clientY;press(node);}},true);document.addEventListener('pointermove',e=>{if(active&&Math.max(Math.abs(e.clientX-startX),Math.abs(e.clientY-startY))>8)clear();},true);document.addEventListener('pointerup',()=>{if(active)release=setTimeout(clear,120);},true);document.addEventListener('pointercancel',clear,true);document.addEventListener('keydown',e=>{if((e.key==='Enter'||e.key===' ')&&!e.repeat){const node=pick(e.target);if(node)press(node);}},true);document.addEventListener('keyup',e=>{if(e.key==='Enter'||e.key===' ')release=setTimeout(clear,120);},true);document.addEventListener('visibilitychange',()=>{if(document.hidden)clear();});})();
@@ -251,7 +262,7 @@ api.events.bindDestinations=function(root,options={}){
  choose(restored||defaultStage(root.dataset.selectedEventId)||overview);
  if(!root._scsDestinationClick){root._scsDestinationClick=true;root.addEventListener('click',event=>{const button=event.target.closest('[data-rev1-open="overview"],[data-destination-stage="event"]');if(button&&root.contains(button)&&!root._scsDestinationSelection?.beforeOpen(button)){event.preventDefault();event.stopImmediatePropagation();}},true);}
 };
-api.events.leaveHome=function(root){if(root){root._scsHomeRevision=(root._scsHomeRevision||0)+1;root._scsCourtDashboard?.dispose();root.classList.remove('scs-api-home-host')}};
+api.events.leaveHome=function(root){if(root){root._scsViewportRestorePending=false;root._scsHomeRevision=(root._scsHomeRevision||0)+1;root._scsCourtDashboard?.dispose();root.classList.remove('scs-api-home-host')}};
 api.events.eventForm=function({parentTitle=''}={}){
  return '<section class="scs-gt-card scs-team-main-create"><div class="scs-team-main-icon">🏸</div><h2>'+esc(tx('scsCreateEventHeading','Add Event'))+'</h2><p>'+esc(tx('scsCreateEventHelpStart','Create an event under'))+' <strong>'+esc(parentTitle)+'</strong>. '+esc(tx('scsCreateEventHelpEnd','Each event has its own matches and results.'))+'</p><label for="scs-event-name">'+esc(tx('scsCreateEventName','Event Name'))+'</label><input id="scs-event-name" data-event-name type="text" maxlength="100" autocomplete="off" placeholder="'+esc(tx('scsCreateEventPlaceholder','e.g. Men’s Doubles'))+'" /><small data-event-error hidden>'+esc(tx('scsCreateEventError','Please enter an event name.'))+'</small><div class="scs-team-main-actions"><button type="button" data-event-cancel>'+esc(tx('scsTournamentCancel','Cancel'))+'</button><button type="button" class="scs-gt-primary" data-event-create>'+esc(tx('scsCreateEventButton','Create Event'))+' →</button></div></section>';
 };
@@ -382,13 +393,7 @@ api.events.ruleFormIssues=function(root,saved,countSelector,winSelector,maxSelec
  return [];
 };
 // Keep the current editor in place when controls/checklists change height.
-api.events.keepEditorPosition=function(root,selector,change){
- const anchor=root?.querySelector(selector);
- const top=anchor?.getBoundingClientRect().top;
- const restore=()=>{const current=root?.querySelector(selector),scroll=root?.querySelector('[data-scs-workspace-content]');if(current?.isConnected&&scroll?.isConnected&&Number.isFinite(top)){scroll.scrollTop+=current.getBoundingClientRect().top-top;}};
- const finish=()=>{restore();requestAnimationFrame(restore);};
- try{const result=change();if(result&&typeof result.then==='function')return result.then(v=>{finish();return v;},error=>{finish();throw error;});finish();return result;}catch(error){finish();throw error;}
-};
+api.events.keepEditorPosition=function(root,selector,change){return api.events.preserveViewport(root,change);};
 api.events.revealSetupField=function(target){
  if(!target)return;for(let p=target.parentElement;p;p=p.parentElement)if(p.tagName==='DETAILS')p.open=true;
  target.scrollIntoView({block:'center',behavior:'smooth'});if(typeof target.focus==='function')target.focus({preventScroll:true});

@@ -673,7 +673,8 @@ function tournamentBottomNav(assisting){
  const active=assisting?(assistStep===1?'event':assistStep>=2?'tournament':'event'):tab==='event'||tab==='players'?'event':tab==='match'?'match':'tournament';
  return ScsApi.navigation.bottom({active,attribute:'data-group-nav',ariaLabel:'Group Stage + Knockout sections',tournamentName:groupMain?.title||'',eventName:title});
 }
-function render(preservePage=false){if(!groupHome&&el()?.classList.contains('scs-api-home-host'))window.ScsApi.events.leaveHome(el());if(!viewOnly&&!groupHome)window.SCSTournamentLocal?.editorViewById?.(cloudTournamentId,el());if(!preservePage&&!viewOnly&&!started&&!groupHome&&!assistMode&&['main','match','groups','knockouts'].includes(tab)&&groupEventSetupIssues(false).length)tab='event';if(el()&&window.ScsApi?.tournamentAccess)ScsApi.tournamentAccess.attach(el(),viewOnly);
+function render(...args){return window.ScsApi?.events?.preserveViewport?ScsApi.events.preserveViewport(el(),()=>renderBody(...args)):renderBody(...args);}
+function renderBody(preservePage=false){if(!groupHome&&el()?.classList.contains('scs-api-home-host'))window.ScsApi.events.leaveHome(el());if(!viewOnly&&!groupHome)window.SCSTournamentLocal?.editorViewById?.(cloudTournamentId,el());if(!preservePage&&!viewOnly&&!started&&!groupHome&&!assistMode&&['main','match','groups','knockouts'].includes(tab)&&groupEventSetupIssues(false).length)tab='event';if(el()&&window.ScsApi?.tournamentAccess)ScsApi.tournamentAccess.attach(el(),viewOnly);
 if(!el())return;
 if(groupHome){groupHomeRender();return;}
 const assisting=!viewOnly&&assistMode&&!started;
