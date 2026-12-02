@@ -1,0 +1,9 @@
+Rev1 information-only tournament progress dashboard
+
+Upload tournament-courts.js, tournament-rev1.css and sw.js to the app root in GitHub. After deployment, reload Tournament and open Overview. No Worker, SQL or variable change is required.
+
+Includes tournament progress ring, individual event progress, Group A/B/etc progress and separate KO1/KO2 progress. Generated fixtures only count toward totals; byes and ungenerated knockout stages do not inflate totals. Results awaiting approval remain separate from approved results. Server-normalized match statuses override stale setup statuses. Overview refreshes while visible and responds to match feed changes. Failed server checks are labeled as showing available data.
+
+The Overview contains no management/action controls. Existing Settings, Assign matches, admin-password protection and event editing locks are retained. This is a prepared frontend update, not an automatic deployment.
+
+Verified: actual dashboard projection/rendering, live status change, no writes, no action controls, byes/ungenerated knockout handling, normalized status precedence, 320/390/590px layouts. Existing password, edit-mode and native Group/KO assignment/approval tests passed.
