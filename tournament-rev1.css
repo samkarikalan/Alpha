@@ -560,3 +560,6 @@ body.app-light :is(#scsGroupTournament#scsGroupTournament,#scsTeamTournament#scs
 .scs-compact-assignment-page select{background:#102e4b;color:#edf6ff;border:1px solid #527497;border-radius:10px}
 .scs-compact-assignment-page [data-assign-refresh]{background:#173f62;color:#d9f6ff;border:1px solid #5a8aad;border-radius:10px;min-height:44px;padding:8px 12px;font:inherit;cursor:pointer}
 [data-rev1-home-view=assign] [data-scs-workspace-content]{background:#061d35}
+.scs-master-assignment-control{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:12px;align-items:center;padding:16px;margin:0 0 22px;border:1px solid #507c9e;border-radius:15px;background:#123853;color:#eff8ff}
+.scs-master-assignment-control strong{font-size:18px}.scs-master-assignment-control p{font-size:13px;line-height:1.5;color:#c1d9eb;margin:8px 0 0}.scs-master-assignment-control [role=status]{grid-column:1/-1;margin:0}.scs-master-assignment-control [role=status]:empty{display:none}
+.scs-master-assignment-control button{min-width:72px;min-height:46px;border:1px solid #93a9ba;border-radius:24px;background:#344d64;color:#fff;font:750 16px system-ui;cursor:pointer}.scs-master-assignment-control button[aria-checked=true]{background:#05765b;border-color:#65e2b5}.scs-master-assignment-control button:disabled{opacity:.55;cursor:default}

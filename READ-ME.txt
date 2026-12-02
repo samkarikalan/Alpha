@@ -1,7 +1,12 @@
-COMPACT COURTS AND UPCOMING MATCHES
+MASTER ASSIGNMENT CONTROL — DEPLOYMENT
 
-Deploy the three app files in this archive over the existing app. Requires the prior five-minute refresh update. No Worker or SQL changes.
+1. In the SCSTDB Supabase SQL editor, run backend/assignment-control.sql. Apply AFTER existing access-passwords.sql. It adds two service-only functions and installs an assignment guard in the existing fenced dispatcher. No data is deleted and no new table is created. Safe to run again.
+2. Deploy backend/SCS-Worker-match-sync.js to the existing Cloudflare Worker. Keep its current bindings and secrets, including SCS_TOURNAMENT_ACCESS_PASSWORDS=1 and the existing editor-lock configuration. The new Worker requires the SQL from step 1 for editing-lock responses.
+3. Upload the eight frontend JavaScript/CSS files at this archive's root to the existing app and deploy. Reopen the app to load the new service-worker cache. Do not upload backend files as frontend assets.
 
-Assign matches now shows compact court rows with event/stage/match, player pairs and status. Tap a court for match details or free-court allocation information. Below, upcoming matches appear as compact rows with player pairs and readiness. Tap to view the full match card. Ready unassigned matches offer Assign + Start through the existing fenced native assignment workflow. Waiting matches explain their blocker and cannot be assigned. Current and finished matches are under a collapsed disclosure, with status/event filters retained.
+ON: tournament admin controls assignment from Assign matches. Events show assignment locked. The manager uses the existing event lease; if another editor holds it, the existing takeover confirmation still applies. Assigned matches have Manage assignment for reassign/unassign through the existing match workflow.
+OFF (default): event managers assign within their allocated courts; tournament assignment is view-only. Only the tournament admin can change the mode. The parent setup outbox saves the handoff locally first, then confirms a specific server receipt. New mode changes get a version so unsent assignments captured under an older mode cannot replay silently.
 
-Existing authoritative allocation checks, editing passwords/locks, scoring and approval rules, and five-minute background refresh are preserved. Manual Refresh is immediate.
+Mode, password proof, event lease, court allocation and occupancy are enforced on the server. Score submission, result entry, approvals and approved-score immutability retain their existing permissions. Background data refresh remains five minutes; manual Refresh and saves remain immediate. Active editor keepalives remain separate.
+
+Prepared and tested locally; this package has not deployed your live Worker or database.
