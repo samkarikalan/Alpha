@@ -1,12 +1,17 @@
-MASTER ASSIGNMENT CONTROL — DEPLOYMENT
+PER-EVENT iAssign UPDATE
 
-1. In the SCSTDB Supabase SQL editor, run backend/assignment-control.sql. Apply AFTER existing access-passwords.sql. It adds two service-only functions and installs an assignment guard in the existing fenced dispatcher. No data is deleted and no new table is created. Safe to run again.
-2. Deploy backend/SCS-Worker-match-sync.js to the existing Cloudflare Worker. Keep its current bindings and secrets, including SCS_TOURNAMENT_ACCESS_PASSWORDS=1 and the existing editor-lock configuration. The new Worker requires the SQL from step 1 for editing-lock responses.
-3. Upload the eight frontend JavaScript/CSS files at this archive's root to the existing app and deploy. Reopen the app to load the new service-worker cache. Do not upload backend files as frontend assets.
+SQL DONE: event_scoped_iassign has been applied and verified in SCSTDB (dqbdawpntvwugznnrnna). It updates the existing private assignment guard; no tournament records were changed or deleted. The included event-iassign.sql is a deployment source/backup and requires the earlier iassign.sql.
 
-ON: tournament admin controls assignment from Assign matches. Events show assignment locked. The manager uses the existing event lease; if another editor holds it, the existing takeover confirmation still applies. Assigned matches have Manage assignment for reassign/unassign through the existing match workflow.
-OFF (default): event managers assign within their allocated courts; tournament assignment is view-only. Only the tournament admin can change the mode. The parent setup outbox saves the handoff locally first, then confirms a specific server receipt. New mode changes get a version so unsent assignments captured under an older mode cannot replay silently.
+REMAINING DEPLOYMENT:
+1. Deploy backend/SCS-Worker-match-sync.js to the existing Cloudflare Worker. Preserve its current bindings and secrets.
+2. Upload the eight frontend files from the archive root over the existing app and deploy. Reopen the app to load its updated cache. Do not upload backend files as public app assets.
 
-Mode, password proof, event lease, court allocation and occupancy are enforced on the server. Score submission, result entry, approvals and approved-score immutability retain their existing permissions. Background data refresh remains five minutes; manual Refresh and saves remain immediate. Active editor keepalives remain separate.
+USE:
+Master assignment ON: tournament-level iAssign controls all events. Event switches show Controlled by tournament manager and are disabled.
+Master assignment OFF: open an event and turn its iAssign ON. Enter that event's editing password if needed. It assigns ready matches only for that event, including its knockout stages, on that event's allocated courts. Other events retain their own separate switches and editing locks. There is no forced takeover. The event's Scoring passwords button lets its authorized manager view passwords for assigned matches.
 
-Prepared and tested locally; this package has not deployed your live Worker or database.
+Automation works only while the Tournament app is open and visible, and resets OFF on restart. Five-minute background checks remain; manual Refresh and already-received local updates are immediate. An approval from another device can take up to five minutes to be detected. Turning a switch OFF stops new jobs; an already-sent request may finish. Changing Master mode stops event automation and rejects stale-mode jobs.
+
+Each automatic intent retains its original event proof in the existing durable journal. SQL verifies event scope, mode/version, current lease, fixture players, scoring rules, approved KO advancement, court allocation and player/court occupancy. Scoring and approval permissions are unchanged. Unsent/failed work remains for review.
+
+VERIFIED: event-only password access without admin password; separate events on separate devices and in one browser; own-toggle outbox scope; private password retrieval; sibling-event spoof rejection; Master ON stops/disables events; Group/Team/KO guard cases; original tournament-level iAssign; scoring/publication/approval, navigation and five-minute refresh regressions. SQL installation and service-only privileges were verified live. Worker/frontend still require deployment.
