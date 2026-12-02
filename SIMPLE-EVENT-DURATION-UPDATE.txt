@@ -1,0 +1,13 @@
+Rev1 simplified event durations and Settings cleanup
+
+Upload tournament-courts.js, tournament-rev1.css and sw.js to the existing GitHub app root, then reload Tournament. No Worker, SQL or variable change is needed. This builds on the current Rev1 app and preserves the previous tab/reading-position fixes.
+
+Each event now shows exactly four editable minutes-per-whole-match values:
+                    1 set       Best of 3
+  Group             15          30
+  Knockout          15          30
+Values above are defaults; existing estimates are carried forward where available. KO1, KO2 and Finals use the same Knockout values. Team-format event matches use Group values. The workload projection selects the correct value from each actual match's scoring format. Event/stage/scoring-rule-specific measured timing still overrides fallback estimates when enough reliable samples exist.
+
+The Live court status card is removed from Settings. Existing Overview court mode and Assign matches court/match information remain. Court configuration, allocation and passwords remain in Settings.
+
+Verified: exactly four inputs per event, no separate Final input, all four values persisted through existing server sync, correct 1-set/3-set workload fallback including finals, compatibility with previous scalar values, no Live court status heading under Settings, password checks, assignment/approval delivery, tab retention and reading-position retention.
