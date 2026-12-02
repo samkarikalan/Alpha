@@ -33,18 +33,18 @@ function qualifierPayload(data,stage){return {config:data.config,matches:data.ma
 function groupKnockoutCandidates(data,stage){return SCSTournamentEngine.ensure('group-qualifiers',qualifierPayload(data,stage),refreshGroupComputedView)?.teams||[];}
 async function groupKnockoutOpen(stage,section){const load=()=>groupKnockoutOpenData(stage,section);return !localStorage.getItem('scs_group_knockout_'+groupEventId+'_'+stage)&&window.ScsApi?.loading?ScsApi.loading.run(el(),load):load();}
 async function groupKnockoutOpenData(stage,section){if(viewOnly){const saved=JSON.parse(localStorage.getItem('scs_group_knockout_'+groupEventId+'_'+stage)||'null');if(saved&&window.SCSTournament)SCSTournament.open(saved,true);else alert('No published knockout bracket is available.');return}
- const id=groupEventId,data=JSON.parse(localStorage.getItem(groupEventKey(id))||'{}');
+ const navigation=ScsApi.events.navigationVersion?.(),id=groupEventId,data=JSON.parse(localStorage.getItem(groupEventKey(id))||'{}'),stillCurrent=()=>navigation===ScsApi.events.navigationVersion?.()&&groupEventId===id;
  if(!groupKnockoutReady(data)){alert('Complete and approve every group match first.');return}
  const key='scs_group_knockout_'+id+'_'+stage;
  let saved=JSON.parse(localStorage.getItem(key)||'null');
  if(!saved){
   if(!await refreshWorkerGroupStandings(false)){alert('Connect to load official standings before qualifying teams.');return}
-  let teams;try{teams=(await SCSTournamentEngine.run('group-qualifiers',qualifierPayload(data,stage))).teams;}catch(error){alert(error.message);return}
-  if(teams.length<4||teams.length>64){alert('Knockout bracket requires 4 to 64 qualified teams.');return}
+  if(!stillCurrent())return false;let teams;try{teams=(await SCSTournamentEngine.run('group-qualifiers',qualifierPayload(data,stage))).teams;}catch(error){alert(error.message);return}
+  if(!stillCurrent())return false;if(teams.length<4||teams.length>64){alert('Knockout bracket requires 4 to 64 qualified teams.');return}
   if(!window.SCSTournament||typeof SCSTournament.generateCustomTwoSidedFromWorker!=='function'){alert('Knockout module is unavailable.');return}
   const left=Math.ceil(teams.length/2),names=teams.map(t=>t.players.join(' / '));
   try{saved=await SCSTournament.generateCustomTwoSidedFromWorker(teams.length,left,null,null,(data.title||'Event')+(Number(data.config?.knockouts)===2?(stage===0?' — Top Knockout':' — Bottom Knockout'):' — Knockout'),names)}catch(error){alert(error.message||'Could not generate the knockout bracket.');return}
-  saved.entries.forEach((e,i)=>{e.playerDetails=teams[i].details;e.groupSource=teams[i].id;e.groupRank=teams[i].rank});
+  if(!stillCurrent())return false;saved.entries.forEach((e,i)=>{e.playerDetails=teams[i].details;e.groupSource=teams[i].id;e.groupRank=teams[i].rank});
   saved.selectedPlayerDetails=teams.flatMap(t=>t.details);saved.scoringRules=JSON.parse(JSON.stringify(data.scoringRules||groupEventRules()));
   saved._scsGroupEventId=id;saved._scsGroupKnockoutStage=stage;saved._scsParentTournamentId=groupMain?._scsClientTournamentId||groupMain?.id;saved._scsParentCourtCount=groupMain?.courtCount;saved._scsCourtPoolEventId=id;
   saved.assistAssignmentsConfirmed=true;saved.knockoutFixturesGenerated=true;saved.assistFinalized=true;
@@ -68,7 +68,7 @@ function groupKnockoutPreview(stage){
  (complete?'<p>Qualified teams from approved group rankings:</p>'+Array.from({length:config.groups},(_,g)=>'<div class="scs-gt-qualified-group"><strong>Group '+groupLabel(g)+'</strong>'+candidates.filter(t=>t.group===g).map(t=>'<p>'+t.rank+'. '+escapeHTML(t.players.join(' / '))+'</p>').join('')+'</div>').join('')+'<button type="button" class="scs-gt-primary scs-gt-knockout-launch" data-group-knockout-continue="'+stage+'">'+(localStorage.getItem('scs_group_knockout_'+groupEventId+'_'+stage)?'Continue Knockout':'Generate Knockout')+'</button>':'<p>Knockout becomes available after all group matches are completed and approved.</p>')+'</div>';
 }
 async function groupEventStageHome(id,section){const event=groupMain?.events.find(e=>e.id===id),state=JSON.parse(localStorage.getItem(groupEventKey(id))||'null');if(event?.format==='knockout')return groupOpenEvent(id,section||(JSON.parse(localStorage.getItem('scs_knockout_event_'+id)||'null')?.live?'tournament':'event'));const choice=await ScsApi.events.chooseEventStage(event||{title},state);if(choice===null)return;setStageScope(choice,id);await groupOpenEvent(id,choice==='group'?(section||(state?.started?'tournament':'event')):'event');if(choice!=='group'){await openEventStage(choice,section==='match'?'match':'draw');if(section==='event')SCSTournament.switchTournamentTab('main');}}
-async function groupOpenEvent(id,section){if(groupEventId!==id){eventAssignmentStage='group';eventAssignmentSessions=[];}if(viewOnly)return false;if(groupMain?.events.find(e=>e.id===id)?.format==='knockout'){groupOpenKnockoutEvent(id);return}if(!groupMain.events.some(e=>e.id===id))return;const targetEvent=groupMain.events.find(e=>e.id===id);try{const master=await window.SCSTournamentLocal?.ensureEvent(groupMain,{...targetEvent,format:targetEvent.format||'group'});if(master){if(window.scsCacheDownloadedTournament)scsCacheDownloadedTournament(groupEventKey(id),master);else localStorage.setItem(groupEventKey(id),JSON.stringify(master));}}catch(error){alert(error.message);return false;}groupEventId=id;groupMain.activeEventId=id;groupMainSave();groupHome=false;window.ScsApi.events.leaveHome(el());applyState(JSON.parse(localStorage.getItem(groupEventKey(id))||'null')||{title:groupMain.events.find(e=>e.id===id).title});assistStep=0;resultsPage='group';resultsGroup=0;resultsExpanded={};tab=section==='event'?'event':section==='clubs'?'players':section==='match'?'match':'main';render()}
+async function groupOpenEvent(id,section){if(groupEventId!==id){eventAssignmentStage='group';eventAssignmentSessions=[];}if(viewOnly)return false;if(groupMain?.events.find(e=>e.id===id)?.format==='knockout'){groupOpenKnockoutEvent(id);return}if(!groupMain.events.some(e=>e.id===id))return;const navigation=ScsApi.events.navigationVersion?.(),targetEvent=groupMain.events.find(e=>e.id===id);try{const master=await window.SCSTournamentLocal?.ensureEvent(groupMain,{...targetEvent,format:targetEvent.format||'group'});if(navigation!==ScsApi.events.navigationVersion?.()||el()?.hidden)return false;if(master){if(window.scsCacheDownloadedTournament)scsCacheDownloadedTournament(groupEventKey(id),master);else localStorage.setItem(groupEventKey(id),JSON.stringify(master));}}catch(error){alert(error.message);return false;}groupEventId=id;groupMain.activeEventId=id;groupMainSave();groupHome=false;window.ScsApi.events.leaveHome(el());applyState(JSON.parse(localStorage.getItem(groupEventKey(id))||'null')||{title:groupMain.events.find(e=>e.id===id).title});assistStep=0;resultsPage='group';resultsGroup=0;resultsExpanded={};tab=section==='event'?'event':section==='clubs'?'players':section==='match'?'match':'main';render()}
 function groupOpenKnockoutEvent(id){
  const event=groupMain.events.find(e=>e.id===id);if(!event||viewOnly)return;groupEventId=id;groupMain.activeEventId=id;groupMainSave();
  let state=null;try{state=JSON.parse(localStorage.getItem('scs_knockout_event_'+id)||'null')}catch(_){}
@@ -81,8 +81,8 @@ function groupAddEvent(){if(viewOnly)return false;window.ScsApi.events.requestEv
 function refreshGroupComputedView(){
  if(!el()||el().hidden)return;
  const form=el().querySelector('[data-group-rules]');
- if(tab==='event'&&form){if(form.contains(document.activeElement)||ScsApi.events.ruleFormIssues(el(),groupEventRules(),'[data-group-rule-count]',i=>'[data-group-rule-win="'+i+'"]',i=>'[data-group-rule-max="'+i+'"]').length)return;return ScsApi.events.keepEditorPosition(el(),'[data-group-rule-count]',render);}
- render();
+ if(tab==='event'&&form){if(form.contains(document.activeElement)||ScsApi.events.ruleFormIssues(el(),groupEventRules(),'[data-group-rule-count]',i=>'[data-group-rule-win="'+i+'"]',i=>'[data-group-rule-max="'+i+'"]').length)return;return ScsApi.events.keepEditorPosition(el(),'[data-group-rule-count]',()=>render(true));}
+ render(true);
 }
  let workerGroupStandings=Object.create(null);
  async function refreshWorkerGroupStandings(renderAfter){
@@ -419,7 +419,7 @@ function eventStageTabs(selected,assignment){
  for(let i=0;i<Math.max(1,Math.min(2,Number(config.knockouts)||1));i++)choices.push([String(i),Number(config.knockouts)===2?(i===0?'KO 1':'KO 2'):'Knockout']);
  return '<nav class="scs-results-pages scs-event-stage-tabs" style="--stage-count:'+choices.length+'" aria-label="'+(assignment?'Assignment stages':'Draw and results stages')+'">'+choices.map(([key,label])=>'<button type="button" data-event-stage="'+key+'" data-event-stage-mode="'+(assignment?'match':'draw')+'" aria-pressed="'+(String(selected)===key)+'" class="'+(String(selected)===key?'active':'')+'">'+label+'</button>').join('')+'</nav>';
 }
-async function openEventStage(stage,mode){
+async function openEventStage(stage,mode){const navigation=ScsApi.events.navigationVersion?.();
  if(stage==='choose'){const next=await ScsApi.events.chooseEventStage({title},{config});if(next===null)return;stage=next;setStageScope(stage);}
  if(eventStageScopes.has(String(groupEventId))&&stage==='all')stage=eventStageScopes.get(String(groupEventId));
  if(eventStageScopes.has(String(groupEventId))&&stage!=='all')setStageScope(stage);
@@ -428,8 +428,8 @@ async function openEventStage(stage,mode){
  matrixSection='knockout-'+Number(stage);resultsPage='knockout';
  if(!groupKnockoutReady({started,matches})){tab='main';render();return;}
  const opened=await groupKnockoutOpen(Number(stage),mode==='match'?'match':'flowchart');
- if(!opened)return false;
- if(mode==='match'){await new Promise(resolve=>requestAnimationFrame(resolve));await window.SCSEventCourtPool?.whenReady(document.getElementById('scsTournamentOverlay'));window.SCSTournament?.switchTournamentTab('match');await new Promise(resolve=>requestAnimationFrame(resolve));}
+ if(!opened||navigation!==ScsApi.events.navigationVersion?.())return false;
+ if(mode==='match'){await new Promise(resolve=>requestAnimationFrame(resolve));await window.SCSEventCourtPool?.whenReady(document.getElementById('scsTournamentOverlay'));if(navigation!==ScsApi.events.navigationVersion?.())return false;window.SCSTournament?.switchTournamentTab('match');await new Promise(resolve=>requestAnimationFrame(resolve));}
  return true;
 }
 async function refreshEventAssignments(){
@@ -673,7 +673,7 @@ function tournamentBottomNav(assisting){
  const active=assisting?(assistStep===1?'event':assistStep>=2?'tournament':'event'):tab==='event'||tab==='players'?'event':tab==='match'?'match':'tournament';
  return ScsApi.navigation.bottom({active,attribute:'data-group-nav',ariaLabel:'Group Stage + Knockout sections',tournamentName:groupMain?.title||'',eventName:title});
 }
-function render(){if(!viewOnly&&!groupHome)window.SCSTournamentLocal?.editorViewById?.(cloudTournamentId,el());if(!viewOnly&&!started&&!groupHome&&!assistMode&&['main','match','groups','knockouts'].includes(tab)&&groupEventSetupIssues(false).length)tab='event';if(el()&&window.ScsApi?.tournamentAccess)ScsApi.tournamentAccess.attach(el(),viewOnly);
+function render(preservePage=false){if(!groupHome&&el()?.classList.contains('scs-api-home-host'))window.ScsApi.events.leaveHome(el());if(!viewOnly&&!groupHome)window.SCSTournamentLocal?.editorViewById?.(cloudTournamentId,el());if(!preservePage&&!viewOnly&&!started&&!groupHome&&!assistMode&&['main','match','groups','knockouts'].includes(tab)&&groupEventSetupIssues(false).length)tab='event';if(el()&&window.ScsApi?.tournamentAccess)ScsApi.tournamentAccess.attach(el(),viewOnly);
 if(!el())return;
 if(groupHome){groupHomeRender();return;}
 const assisting=!viewOnly&&assistMode&&!started;
@@ -739,7 +739,7 @@ el().querySelectorAll('[data-match-tab]').forEach(x=>x.onclick=()=>{matchTab=x.d
  });
 refreshGroupEventGate();
 if(!el()._scsEventGateBound){el()._scsEventGateBound=true;const refresh=event=>{if(event.target.closest?.('[data-group-rules]'))ScsApi.events.keepEditorPosition(el(),'[data-group-rule-count]',refreshGroupEventGate);else queueMicrotask(refreshGroupEventGate);};el().addEventListener('input',refresh);el().addEventListener('change',refresh);}
-if(groupMain&&groupEventId&&!viewOnly)SCSEventCourtPool.connect(el(),{parent:()=>groupMain,eventId:groupEventId,format:groupMain._scsTournamentFormat||(mixedContext?'knockout':'group'),state:()=>({courtCount,courtNumbers:eventCourtNumbers}),onChange:async numbers=>{eventCourtNumbers=numbers;courtCount=numbers.length;save();if(tab==='event'){const summary=el()?.querySelector('[data-event-court-summary]');if(summary)summary.textContent=courtCount+' court'+(courtCount===1?'':'s')+' · Event live';refreshGroupEventGate();}else ScsApi.events.keepEditorPosition(el(),'.scs-tm-court-picker',render);}});
+if(groupMain&&groupEventId&&!viewOnly)SCSEventCourtPool.connect(el(),{parent:()=>groupMain,eventId:groupEventId,format:groupMain._scsTournamentFormat||(mixedContext?'knockout':'group'),state:()=>({courtCount,courtNumbers:eventCourtNumbers}),onChange:async numbers=>{eventCourtNumbers=numbers;courtCount=numbers.length;save();if(tab==='event'){const summary=el()?.querySelector('[data-event-court-summary]');if(summary)summary.textContent=courtCount+' court'+(courtCount===1?'':'s')+' · Event live';refreshGroupEventGate();}else ScsApi.events.keepEditorPosition(el(),'.scs-tm-court-picker',()=>render(true));}});
 window.SCSWorkspaceBounds?.commit();
 let create=el().querySelector('[data-action="create"]');if(create)create.onclick=()=>{const input=el().querySelector('[data-title]');title=String(input?input.value:title).trim().slice(0,120);if(!title){alert('Enter a tournament name before creating the groups.');if(input)input.focus();return}if(!groupSetupStatus().valid){alert(groupSetupStatus().message);return}config.per=groupSetupStatus().per;created=true;tab='main';save();render()};
 }
@@ -768,7 +768,7 @@ function receiveMaster(row){
  if(groupHome&&groupMain?.events?.some(e=>String(e.id)===String(incoming._scsGroupEventId||incoming._scsKoEventId||incoming._scsClientTournamentId))&&parentRefs.includes(incoming._scsParentTournamentId||incoming._scsKoMainId)){groupHomeRender();return true;}
  if(row.format!=='group'||groupHome||!(row.id===cloudTournamentId||String(incoming._scsGroupEventId||incoming._scsClientTournamentId)===String(groupEventId)))return false;
  const ref=incoming._scsParentTournamentId||incoming._scsKoMainId;if(ref&&parentRefs.length&&!parentRefs.includes(ref))return false;
- const step=assistStep,oldGroup=resultsGroup,expandedGroups=groupExpanded,expandedResults=resultsExpanded;applyState(JSON.parse(JSON.stringify(incoming)));assistStep=step;resultsGroup=oldGroup;groupExpanded=expandedGroups;resultsExpanded=expandedResults;render();return true;
+ const step=assistStep,mode=assistMode,page=tab,oldGroup=resultsGroup,expandedGroups=groupExpanded,expandedResults=resultsExpanded;applyState(JSON.parse(JSON.stringify(incoming)));assistStep=step;assistMode=mode;tab=page;resultsGroup=oldGroup;groupExpanded=expandedGroups;resultsExpanded=expandedResults;render(true);return true;
 }
 window.SCSGroupTournament={receiveMaster,setStageScope,stageTabs:eventStageTabs,openEventStage,refreshAssignments:refreshEventAssignments,showTournamentHome:groupHomeRender,openKnockoutStage:groupKnockoutOpen,assignFromDashboard,receiveRemoteScores,applyScoringRules:applyGroupRules,openMixedEvent,rememberResultExpanded,rememberGroupExpanded,startEvent:startTournament,assignCourt,startMatch,saveProgressNow:saveGroupTournamentNow,syncNow:syncGroupTournamentNow,selectGroupTeamSwap,undoGroupTeamSwap,rememberRosterExpanded,open,openLive:function(state){open('view',state)},close,playersManagerReturned,scoreUpdate,updateCompletedScore,openSection:function(section){const target=section==='match'?'match':section==='event'||section==='teams'?'event':'tournament';if(!allowGroupEventNavigation(target))return false;tab=section==='event'?'event':section==='teams'?'players':section==='match'?'match':'main';save();render()},returnFromScore:function(){if(el())el().hidden=false}};
 })();

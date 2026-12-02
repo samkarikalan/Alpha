@@ -7,6 +7,7 @@ api.cards=api.cards||{};
 api.buttons=api.buttons||{};
 api.navigation=api.navigation||{};
 api.events=api.events||{};
+let tournamentNavigationVersion=0;api.events.navigationVersion=()=>tournamentNavigationVersion;document.addEventListener('click',e=>{if(e.target.closest?.('nav button,[role="tab"],[data-team-nav],[data-group-nav],[data-tm-nav],[data-ko-nav],[data-rev1-open],[data-open-event-stage],[data-open-event],[data-ko-open-event],[data-select-event-card],[data-close],[data-action="close"],#scsTournamentSideMenu button'))tournamentNavigationVersion++;},true);
 // Viewer access survives rerenders; mutation controls never become interactive.
 api.tournamentAccess={attach(root,viewer){
  if(!root)return;
@@ -92,10 +93,10 @@ api.events.homePage=function({title='',events=[],activeEventId=null,viewOnly=fal
 // One Home mounting path for Team, Knockout and Group. Keep the original
 // host's tournament-specific logic separate from the shared Home presentation.
 api.events.mountHome=function(root,options={}){
- if(!root)throw Error('Tournament Home host is required');
+ if(!root)throw Error('Tournament Home host is required');root._scsCourtDashboard?.dispose();
  root.classList.add('scs-api-home-host');
  api.eventIdentity?.clear(root);root.innerHTML=api.events.homePage(options);
- queueMicrotask(()=>{api.events.styleCards(root,options);window.SCSTournamentCourts?.mount(root,options);api.events.bindDestinations(root,options);window.SCSTournamentLocal?.editorHome?.(root,options);window.SCSWorkspaceBounds?.commit();});
+ const homeRevision=root._scsHomeRevision=(root._scsHomeRevision||0)+1;queueMicrotask(()=>{if(root._scsHomeRevision!==homeRevision||!root.isConnected||!root.classList.contains('scs-api-home-host'))return;api.events.styleCards(root,options);window.SCSTournamentCourts?.mount(root,options);api.events.bindDestinations(root,options);window.SCSTournamentLocal?.editorHome?.(root,options);window.SCSWorkspaceBounds?.commit();});
  return root;
 };
 // Only a page's own uncached read may show a loader. Cached navigation stays immediate.
@@ -250,7 +251,7 @@ api.events.bindDestinations=function(root,options={}){
  choose(restored||defaultStage(root.dataset.selectedEventId)||overview);
  if(!root._scsDestinationClick){root._scsDestinationClick=true;root.addEventListener('click',event=>{const button=event.target.closest('[data-rev1-open="overview"],[data-destination-stage="event"]');if(button&&root.contains(button)&&!root._scsDestinationSelection?.beforeOpen(button)){event.preventDefault();event.stopImmediatePropagation();}},true);}
 };
-api.events.leaveHome=function(root){root?.classList.remove('scs-api-home-host')};
+api.events.leaveHome=function(root){if(root){root._scsHomeRevision=(root._scsHomeRevision||0)+1;root._scsCourtDashboard?.dispose();root.classList.remove('scs-api-home-host')}};
 api.events.eventForm=function({parentTitle=''}={}){
  return '<section class="scs-gt-card scs-team-main-create"><div class="scs-team-main-icon">🏸</div><h2>'+esc(tx('scsCreateEventHeading','Add Event'))+'</h2><p>'+esc(tx('scsCreateEventHelpStart','Create an event under'))+' <strong>'+esc(parentTitle)+'</strong>. '+esc(tx('scsCreateEventHelpEnd','Each event has its own matches and results.'))+'</p><label for="scs-event-name">'+esc(tx('scsCreateEventName','Event Name'))+'</label><input id="scs-event-name" data-event-name type="text" maxlength="100" autocomplete="off" placeholder="'+esc(tx('scsCreateEventPlaceholder','e.g. Men’s Doubles'))+'" /><small data-event-error hidden>'+esc(tx('scsCreateEventError','Please enter an event name.'))+'</small><div class="scs-team-main-actions"><button type="button" data-event-cancel>'+esc(tx('scsTournamentCancel','Cancel'))+'</button><button type="button" class="scs-gt-primary" data-event-create>'+esc(tx('scsCreateEventButton','Create Event'))+' →</button></div></section>';
 };

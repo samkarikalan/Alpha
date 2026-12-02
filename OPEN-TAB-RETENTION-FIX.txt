@@ -1,0 +1,25 @@
+Rev1: preserve the opened Tournament tab during updates
+
+Upload the seven app files in this ZIP to their existing GitHub app-root paths:
+- scs-api.js
+- tournament-courts.js
+- tournament-local.js
+- group-tournament.js
+- team-tournament.js
+- tournament-bracket.js
+- sw.js
+
+After deployment, reload/reopen Tournament. No Worker update, SQL migration or environment-variable change is needed. Do not clear browser storage or pending work.
+
+Changes:
+- Overview / Settings / Assign matches retain the active tab when Home is rebuilt with server updates.
+- The chart's Matches / Workload / Courts choice and selected event survive those rebuilds.
+- Outdated asynchronous tab activations cannot overwrite a newer user choice.
+- Obsolete queued Home work is cancelled when a newer Home or event page has replaced it.
+- Current Group and Team pages are preserved during master/score/computed-view updates.
+- KO's main page and live-match subtab stay selected; normal redraws no longer reset the subtab to waiting, and incoming masters/resumed sessions cannot overwrite its local value.
+- Late event loads, group-knockout preparation and court-session recovery check that the intended view is still current before showing it.
+- Master updates defer while editing, rather than forcing blur; delayed scroll restoration cannot affect a newer user navigation.
+- Local view choices do not overwrite server tournament data or grant editing privileges. Passwords, leases, assignment/approval rules, current master data and disabled actions continue to apply.
+
+Tests include repeated Home rebuilds on Settings; chart mode/filter retention; delayed older activation vs newer tab selection; cancellation of stale Home work; actual Group, KO and Team updates; server-master propagation; event/stage selection; editor locks; passwords; and existing sync/scoring regressions.
