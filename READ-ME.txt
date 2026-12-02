@@ -1,17 +1,19 @@
-PER-EVENT iAssign UPDATE
+RECHECKED iAssign ALGORITHM — EVENT LOCAL / MASTER SHARED
 
-SQL DONE: event_scoped_iassign has been applied and verified in SCSTDB (dqbdawpntvwugznnrnna). It updates the existing private assignment guard; no tournament records were changed or deleted. The included event-iassign.sql is a deployment source/backup and requires the earlier iassign.sql.
+Deploy these THREE frontend files over the existing per-event iAssign app. Reopen the app to load the new service-worker cache. No Worker deployment or SQL change is required.
 
-REMAINING DEPLOYMENT:
-1. Deploy backend/SCS-Worker-match-sync.js to the existing Cloudflare Worker. Preserve its current bindings and secrets.
-2. Upload the eight frontend files from the archive root over the existing app and deploy. Reopen the app to load its updated cache. Do not upload backend files as public app assets.
+EVENT MODE (Master OFF):
+1. Use the current event device's healthy editing lease and locally known assignment queue.
+2. When approval is confirmed by the server and its durable receipt completes, apply that approval response locally and free its court. No extra match-list refresh is needed.
+3. Immediately choose the next eligible fixture for this event/stage with available players and an allocated free court.
+4. Preserve/set its private scoring password, save the assignment intent and its original proof locally, then send it immediately. The server still validates and confirms the write. No per-assignment editor-status or match-list polling is performed for a healthy event lease.
+5. A temporary local save resumes on completion; a lost/expiring lease needs recovery and genuine locks/review remain protected.
 
-USE:
-Master assignment ON: tournament-level iAssign controls all events. Event switches show Controlled by tournament manager and are disabled.
-Master assignment OFF: open an event and turn its iAssign ON. Enter that event's editing password if needed. It assigns ready matches only for that event, including its knockout stages, on that event's allocated courts. Other events retain their own separate switches and editing locks. There is no forced takeover. The event's Scoring passwords button lets its authorized manager view passwords for assigned matches.
+MASTER MODE (Master ON):
+Refresh shared published setup and match state before selecting across events. Use confirmed server setup rather than unconfirmed local edits. Lease acquisition and all existing write validations remain enforced. Reads triggered by this check do not create a refresh loop.
 
-Automation works only while the Tournament app is open and visible, and resets OFF on restart. Five-minute background checks remain; manual Refresh and already-received local updates are immediate. An approval from another device can take up to five minutes to be detected. Turning a switch OFF stops new jobs; an already-sent request may finish. Changing Master mode stops event automation and rejects stale-mode jobs.
+BACKGROUND:
+Five-minute discovery of other-device changes remains unchanged. Manual Refresh is immediate. Password requests and write confirmations remain server operations. There is no new polling timer.
 
-Each automatic intent retains its original event proof in the existing durable journal. SQL verifies event scope, mode/version, current lease, fixture players, scoring rules, approved KO advancement, court allocation and player/court occupancy. Scoring and approval permissions are unchanged. Unsent/failed work remains for review.
-
-VERIFIED: event-only password access without admin password; separate events on separate devices and in one browser; own-toggle outbox scope; private password retrieval; sibling-event spoof rejection; Master ON stops/disables events; Group/Team/KO guard cases; original tournament-level iAssign; scoring/publication/approval, navigation and five-minute refresh regressions. SQL installation and service-only privileges were verified live. Worker/frontend still require deployment.
+VERIFICATION:
+The held-approval-save test fills the next fixture without Refresh or clock advance and asserts ZERO match-list/editor-status/acquire/takeover requests during normal event refill. Master tests assert shared setup/match reads before publication. Existing scope, private-password, approval/immutable result, court/players, lifecycle and five-minute checks remain covered.
