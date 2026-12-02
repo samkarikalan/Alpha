@@ -1,20 +1,10 @@
-REV1 — SCSTDB separate tournament database
+TOURNAMENT FIVE-MINUTE REFRESH UPDATE
 
-SCSTDB project dqbdawpntvwugznnrnna is prepared and healthy. Its tables/functions are ALREADY INSTALLED and verified as Worker/service-only. No existing SCSDB tournament, match, account or club record was changed or deleted. Existing tournament data has not yet been copied, and live Worker/app routing has not been changed here.
+Upload these eight files to the same folder as your existing app and deploy the frontend.
+No Cloudflare Worker deployment or SQL changes are required.
 
-START WITH deployment/DEPLOY-REV1-SCSTDB.md.
+Automatic Tournament data refresh now uses a five-minute interval. Manual Sync and Refresh still run immediately. Opening the app initially still loads server data. Saves and durable pending-write retries still run immediately; action checks before assigning/scoring remain authoritative.
 
-Keep the existing Worker SUPABASE_URL and SUPABASE_KEY unchanged for SCSDB login, clubs, players and ordinary rounds. Add:
-- TOURNAMENT_DB_URL: https://dqbdawpntvwugznnrnna.supabase.co
-- Secret TOURNAMENT_DB_SERVICE_ROLE_KEY: SCSTDB legacy service_role JWT key, entered directly in Cloudflare Settings. Do NOT paste it in chat or app files.
-- SCS_TOURNAMENT_DB=main while staging; separate only after verified migration.
-- SCS_TOURNAMENT_WRITES_PAUSED=1 during migration, then 0 to resume.
-- Temporary secret TDB_MIGRATION_TOKEN for the migration tool; remove after verification.
+Active editing-lock renewals remain separate (about every 20 seconds for the existing 90-second lease) so an active editor does not unexpectedly lose editing access. Viewer lock status and denied automatic acquisition are throttled; tap the card refresh icon to check immediately.
 
-Deploy the included full Worker with current bindings retained. Update the app files. Pause tournament activity, export source setup/court sessions/matches/passwords, import to SCSTDB, verify, seal import, then activate separate and resume. Follow the guide in order. Do not activate an empty target or clear app/site data.
-
-This package includes the latest Rev1 UI fixes and contains no Rev2/D1 activation. It is an updated-files package, not a complete standalone site; keep other existing app assets/images. Tournament saves remain local first, followed by the existing sync queue. There is no new Publish button in this update.
-
-Login and club permissions still require SCSDB; this split does not remove that dependency. Source backups and local pending work must be retained. After target receives new writes, rollback requires reconciliation rather than changing a flag back to stale source data.
-
-Checks passed: standalone SCSTDB schema, scoped Worker routing/key separation, protected score/approval, idempotent non-overwriting import with original IDs/revisions/passwords, sealed migration, actual separate Tournament/Scoreboard browser contexts, native assignment, local-first scoring UI and unchanged ordinary rounds.
+Other modules retain their configured automatic intervals. The service-worker version is updated so the changed frontend files can load after deployment.

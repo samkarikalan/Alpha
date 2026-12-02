@@ -440,7 +440,7 @@ async function refreshEventAssignments(){
  finally{eventAssignmentRefreshing=false;}
  if(JSON.stringify(eventAssignmentSessions)!==before&&el()&&!groupHome&&tab==='match'&&eventAssignmentStage==='all'){if(window.ScsApi?.loading)ScsApi.loading.preserve(el(),render);else render();}
 }
-setInterval(()=>{if(!document.hidden&&el()&&!el().hidden&&!groupHome&&tab==='match'&&eventAssignmentStage==='all')refreshEventAssignments();},8000);
+setInterval(()=>{if(!document.hidden&&el()&&!el().hidden&&!groupHome&&tab==='match'&&eventAssignmentStage==='all')refreshEventAssignments();},300000);
 function allEventAssignments(){
  const event={id:groupEventId,title,format:'group'},state={...JSON.parse(localStorage.getItem(groupEventKey(groupEventId))||'{}'),matches,assignments,started,courtCount,courtNumbers:groupCourtIds()},states=[{event,state}];
  for(let i=0;i<Math.max(1,Math.min(2,Number(config.knockouts)||1));i++){const saved=JSON.parse(localStorage.getItem('scs_group_knockout_'+groupEventId+'_'+i)||'null');if(saved)states.push({event,state:saved});}

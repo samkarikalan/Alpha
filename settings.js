@@ -1886,6 +1886,7 @@ function scsGetSyncInterval() {
 /* V762 — one locally persisted policy for automatic network timers. */
 function scsAutoNetworkEnabled() { return !window.SCSRoundStorage?.networkPaused() && localStorage.getItem('scs_auto_network_enabled') !== '0'; }
 function scsAutoInterval(kind) {
+  if(window.SCSSportContext?.appModule==='tournaments')return 300;
   var spec = { live:[5,[2,5,10,15,30]], court:[2,[2,5,10,15,30]], home:[15,[5,15,30,60]], heartbeat:[60,[30,60,120,300,600]] }[kind];
   if (!spec) return 60;
   var n = Number(localStorage.getItem('scs_auto_interval_'+kind));
@@ -1896,7 +1897,7 @@ function scsUpdateAutoNetworkUI() {
   if(toggle)toggle.checked=enabled;
   ['live','court','home','heartbeat'].forEach(function(k){
     var el=document.getElementById('settingsAuto_'+k);
-    if(el){el.value=String(scsAutoInterval(k));el.disabled=!enabled;}
+    if(el){if(scsAutoInterval(k)===300&&!Array.from(el.options).some(o=>o.value==='300'))el.add(new Option('5 minutes','300'));el.value=String(scsAutoInterval(k));el.disabled=!enabled;}
   });
   var main=document.getElementById('settingsSyncInterval');if(main)main.disabled=!enabled;
 }
