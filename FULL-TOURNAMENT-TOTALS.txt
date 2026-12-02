@@ -1,0 +1,11 @@
+Rev1 full tournament progress totals
+
+Upload tournament-courts.js and sw.js to the GitHub app root. Reload Tournament after deployment. No Worker or SQL update is needed.
+
+Totals now include future stages from configured inputs: each round-robin group has n*(n-1)/2 matches; each knockout with n qualifiers has n-1 matches; team events have clubs*(clubs-1)/2 * doubles-per-encounter matches. Group qualifiers come from groups * top or bottom qualifiers.
+
+Uncreated knockout draws show their planned totals and await group results. Future matches count as remaining and are labeled not generated yet. Approved/playing/awaiting approval statuses still come from actual match data. Generated knockout fixtures replace the forecast, not add to it, and actual placement matches count. Byes are not extra played matches. Missing setup is not guessed.
+
+Example: 4 groups of 4 = 24 group matches; top 2 per group = 8 qualifiers/7 KO1 matches; bottom 1 per group = 4 qualifiers/3 KO2 matches. Tournament total =34 from the start, not24. Completing all group matches shows24/34 approved (71%), with10 knockout matches remaining.
+
+Verified planned totals, forecast replacement, byes, placement matches, standalone knockout, team format, markup before draw generation, actual mobile dashboard counts/live status/no-write behavior and mobile layouts.
