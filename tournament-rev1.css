@@ -598,3 +598,12 @@ body.app-light :is(#scsGroupTournament#scsGroupTournament,#scsTeamTournament#scs
 /* Three event destinations; Tournament itself has no bottom navigation. */
 :is(html:root[data-scs-sport],html) body:is(body,[class]) :is(#scsTournamentOverlay,#scsGroupTournament,#scsTeamTournament).scs-workspace-shell nav.scs-three-tab-nav.scs-tm-bottom-nav{grid-template-columns:repeat(3,minmax(0,1fr))!important}
 [data-event-return-home][hidden]{display:none!important}
+
+/* Compact upcoming fixtures only; court and review cards retain their layout. */
+.scs-event-upcoming-card{margin:10px 0;min-width:0}
+.scs-event-upcoming-card>summary{list-style:none;box-sizing:border-box}
+.scs-event-upcoming-card>summary::-webkit-details-marker{display:none}
+.scs-event-upcoming-card>summary:focus-visible{outline:2px solid #65ddd4;outline-offset:3px}
+.scs-event-upcoming-card[open] .scs-upcoming-chevron{transform:rotate(90deg)}
+.scs-event-upcoming-details{padding-top:10px}
+.scs-event-upcoming-details .scs-status-match-card{margin:0}
