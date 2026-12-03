@@ -70,9 +70,9 @@ async function prepareAutomaticAssignment(parent,state,origin='master'){await en
 async function finishAutomaticAssignment(state){const e=entryFor(state);if(e?.automaticAcquired&&e.owned&&!window.SCSTournamentLocal?.editorPending?.(e.token)&&!window.SCSTournamentCourts?.iAssignOwnsEvent?.(e.account+'|'+e.club,state)){try{await call(e,'release');}catch(_){}e.owned=false;e.ready=false;}if(e)e.automaticAcquired=false;paint();}
 async function matchPasswordProof(parent,state){if(!await enterOverview(parent))throw error('Tournament admin password required.');const root=entryFor(parent),target=identity(state),access=accessFor(root);if(passwords&&!access)throw error('Enter the tournament admin password again.');return {device,accessToken:access?.accessToken,state:metadata(state),parent:target?.parent||'',accountId:root?.account,clubId:root?.club};}
 async function eventMatchPasswordProof(state){await enabled();const entry=entryFor(state);if(!entry)throw error('Reopen this event.');if(!accessFor(entry)&&!await enterAccess(entry,false,true))throw error('Event editing password required.');return {device,accessToken:accessFor(entry)?.accessToken,state:metadata(state),parent:entry.parent,accountId:entry.account,clubId:entry.club};}
-async function createEventPassword(password){
+async function createEventPassword(password,creationParent){
  await enabled();if(!passwords)throw error('The event password service must be enabled before creating an event.');
- const parentItem=homePage?.scopes.find(x=>!x.eventId),parent=parentItem?.state||(current?.state?{...current.state,_scsCloudTournamentId:current.id}:null);
+ const parentItem=homePage?.scopes.find(x=>!x.eventId),parent=creationParent||parentItem?.state||(current?.state?{...current.state,_scsCloudTournamentId:current.id}:null);
  if(!parent?._scsMainTournament)throw error('Return to Tournament to create an event.');
  const admin=entryFor(parent);if(!accessFor(admin)&&!await enterAccess(admin,true,true))throw error('Event creation cancelled.');
  const id=crypto.randomUUID(),logical=parent._scsClientTournamentId||parent.id,st={_scsCloudTournamentId:id,_scsClientTournamentId:id,_scsGroupEventId:id,_scsKoEventId:id,_scsCourtPoolEventId:id,_scsParentTournamentId:logical,_scsMainTournament:false},entry=entryFor(st);

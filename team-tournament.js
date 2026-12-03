@@ -109,7 +109,7 @@ async function submitEvent(){if(viewOnly||eventCreating)return false;
  const field=root()?.querySelector('[data-event-name]');
  const name=field?.value.trim();
  if(!name){field?.focus();root()?.querySelector('[data-event-error]')?.removeAttribute('hidden');return}
- eventCreating=true;let preparedId;try{preparedId=await ScsApi.events.prepareEvent(root());}finally{eventCreating=false;}if(!preparedId)return;
+ eventCreating=true;let preparedId;try{preparedId=await ScsApi.events.prepareEvent(root(),main);}finally{eventCreating=false;}if(!preparedId)return;
  state={title:name,clubs:[],encounters:[],courtCount:1,serial:0,matchesPerEncounter:3,
  _scsClientTournamentId:preparedId,_scsTeamMainId:main._scsClientTournamentId,
  _scsParentTournamentId:main._scsClientTournamentId,_scsParentTournamentTitle:main.title};
