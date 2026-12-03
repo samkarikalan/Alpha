@@ -605,7 +605,9 @@ function receiveMaster(row){
  state=JSON.parse(JSON.stringify(incoming));render(true);return true;
 }
 teamApi.receiveMaster=receiveMaster;
+function receiveLiveMatches(rows){if(mainMode||!root()||root().hidden||!state?._scsCloudTournamentId||!rows.some(m=>m.tournament_id===state._scsCloudTournamentId))return false;const source=SCSLiveMatches.overlay('tournaments',{id:state._scsCloudTournamentId,format:'team',state},rows).state;if(!SCSTournamentScores.merge('team',state,source))return false;render(true);return true;}
 function receiveRemoteScores(row){if(mainMode||!row?.state||!(row.id===state._scsCloudTournamentId||row.state._scsClientTournamentId&&row.state._scsClientTournamentId===state._scsClientTournamentId))return false;if(!window.SCSTournamentScores?.merge('team',state,row.state))return false;localStorage.setItem(KEY,JSON.stringify(state));if(root()&&!root().hidden)render(true);return true;}
+teamApi.receiveLiveMatches=receiveLiveMatches;
 teamApi.receiveRemoteScores=receiveRemoteScores;
 window.SCSTeamTournament=teamApi;
 
