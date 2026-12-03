@@ -75,8 +75,9 @@ api.navigation.bottom=function({active='home',attribute='data-team-nav',ariaLabe
  match:'<svg viewBox="0 0 24 24"><rect x="4" y="4" width="16" height="16" rx="1"/><rect x="8" y="8" width="8" height="8"/></svg>'
  };
  if(active==='clubs'||active==='teams')active='event';
- const items=[['home','Home',icons.home],['event','Event',icons.event],['tournament','Draw & Results',icons.tournament],['match','Assign & Approve',icons.match]];
- return '<nav class="scs-tm-organized-tabs scs-tm-bottom-nav scs-gt-bottom-nav scs-team-bottom-nav scs-four-tab-nav" aria-label="'+esc(ariaLabel)+'">'+items.map(([key,label,icon])=>'<button type="button" '+esc(attribute)+'="'+key+'" class="'+(active===key?'active':'')+'"'+(active===key?' aria-current="page"':'')+'><span class="scs-tm-nav-icon" aria-hidden="true">'+icon+'</span><span class="scs-tm-nav-label">'+label+'</span></button>').join('')+'</nav>';
+ if(active==='home')return '';
+ const items=[['event','Event',icons.event],['tournament','Draw & Results',icons.tournament],['match','Assign & Approve',icons.match]];
+ return '<nav style="grid-template-columns:repeat(3,minmax(0,1fr))!important" class="scs-tm-organized-tabs scs-tm-bottom-nav scs-gt-bottom-nav scs-team-bottom-nav scs-four-tab-nav scs-three-tab-nav" aria-label="'+esc(ariaLabel)+'">'+items.map(([key,label,icon])=>'<button type="button" '+esc(attribute)+'="'+key+'" class="'+(active===key?'active':'')+'"'+(active===key?' aria-current="page"':'')+'><span class="scs-tm-nav-icon" aria-hidden="true">'+icon+'</span><span class="scs-tm-nav-label">'+label+'</span></button>').join('')+'<button type="button" hidden style="display:none!important" data-event-return-home '+esc(attribute)+'="home" aria-label="Return to Tournament"></button></nav>';
 };
 api.events.overview=function({name='Event',parent='',format='',sport='',rules='',teams=[],matches=[],courts=null,status=''}={}){
  const done=matches.filter(m=>m.status==='approved'||m.status==='completed'||m.winner!=null&&m.approved===true).length,total=matches.length;
@@ -103,11 +104,15 @@ api.events.homePage=function({title='',events=[],activeEventId=null,viewOnly=fal
 };
 // One Home mounting path for Team, Knockout and Group. Keep the original
 // host's tournament-specific logic separate from the shared Home presentation.
+let eventReturnLocation=null;
+function rememberTournamentPosition(root,eventId){const pane=root.querySelector('[data-scs-workspace-content]')||root,card=[...root.querySelectorAll('[data-event-card-id]')].find(n=>n.dataset.eventCardId===String(eventId));eventReturnLocation={owner:(typeof authGetUser==='function'?authGetUser()?.id:'')+'|'+(typeof getMyClub==='function'?getMyClub()?.id:''),parent:root._scsReturnParent,eventId:String(eventId),top:pane.scrollTop,offset:card?card.getBoundingClientRect().top-pane.getBoundingClientRect().top:null,pending:false};}
+function restoreTournamentPosition(root){const saved=eventReturnLocation;if(!saved?.pending||saved.parent!==root._scsReturnParent||saved.owner!==(typeof authGetUser==='function'?authGetUser()?.id:'')+'|'+(typeof getMyClub==='function'?getMyClub()?.id:''))return;saved.pending=false;const intent=viewportIntent,nav=tournamentNavigationVersion;const restore=()=>{if(!root.isConnected||root.hidden||!root.classList.contains('scs-api-home-host')||intent!==viewportIntent||nav!==tournamentNavigationVersion)return;const pane=root.querySelector('[data-scs-workspace-content]')||root,card=[...root.querySelectorAll('[data-event-card-id]')].find(n=>n.dataset.eventCardId===saved.eventId);pane.scrollTop=saved.top;if(card&&saved.offset!=null)pane.scrollTop+=card.getBoundingClientRect().top-pane.getBoundingClientRect().top-saved.offset;};requestAnimationFrame(()=>{restore();requestAnimationFrame(restore);});}
+document.addEventListener('click',event=>{const button=event.target.closest?.('[data-open-event-stage],[data-open-event],[data-ko-open-event],[data-destination-stage="event"]'),root=button?.closest('.scs-api-home-host');if(!root||button.disabled)return;const id=button.dataset.stageEventId||button.dataset.openEvent||button.dataset.koOpenEvent||button.closest('[data-event-card-id]')?.dataset.eventCardId;if(id)rememberTournamentPosition(root,id);},true);
 api.events.mountHome=function(root,options={}){
  if(!root)throw Error('Tournament Home host is required');if(root.classList.contains('scs-api-home-host')){api.events.captureViewport(root);root._scsViewportRestorePending=true;}root._scsCourtDashboard?.dispose();
- root.classList.add('scs-api-home-host');
+ root.classList.add('scs-api-home-host');const parent=options.courtDashboard?.parentState?.();root._scsReturnParent=parent?._scsCloudTournamentId||parent?._scsClientTournamentId||parent?.id||options.courtDashboard?.id||options.title;
  api.eventIdentity?.clear(root);root.innerHTML=api.events.homePage(options);
- const homeRevision=root._scsHomeRevision=(root._scsHomeRevision||0)+1;queueMicrotask(()=>{if(root._scsHomeRevision!==homeRevision||!root.isConnected||!root.classList.contains('scs-api-home-host'))return;api.events.styleCards(root,options);window.SCSTournamentCourts?.mount(root,options);api.events.bindDestinations(root,options);window.SCSTournamentLocal?.editorHome?.(root,options);window.SCSWorkspaceBounds?.commit();api.events.restoreViewport(root);});
+ const homeRevision=root._scsHomeRevision=(root._scsHomeRevision||0)+1;queueMicrotask(()=>{if(root._scsHomeRevision!==homeRevision||!root.isConnected||!root.classList.contains('scs-api-home-host'))return;api.events.styleCards(root,options);window.SCSTournamentCourts?.mount(root,options);api.events.bindDestinations(root,options);window.SCSTournamentLocal?.editorHome?.(root,options);window.SCSWorkspaceBounds?.commit();api.events.restoreViewport(root);restoreTournamentPosition(root);});
  return root;
 };
 // Only a page's own uncached read may show a loader. Cached navigation stays immediate.
@@ -136,12 +141,13 @@ api.eventIdentity=(()=>{
   const manager=document.getElementById('scsTournamentManager');
   const chooser=document.getElementById('scsTournamentContinue');
   const listVisible=!!chooser&&!chooser.hidden&&getComputedStyle(chooser).display!=='none';
+  const isEvent=!!active?.dataset.eventIdentity;
   const isHome=!!home||(!active&&(listVisible||manager&&!manager.hidden&&getComputedStyle(manager).display!=='none'));
   const menu=header.querySelector('[aria-controls="scsTournamentSideMenu"]');
-  if(menu&&menu.hidden===isHome)menu.hidden=!isHome;
+  const hideMenu=isEvent||!isHome;if(menu&&menu.hidden!==hideMenu)menu.hidden=hideMenu;
   let back=header.querySelector('[data-tournament-home-back]');
-  if(!back){back=document.createElement('button');back.type='button';back.dataset.tournamentHomeBack='';back.textContent='‹';back.setAttribute('aria-label','Back to Home');back.onclick=()=>{for(const id of ['scsGroupTournament','scsTeamTournament','scsTournamentOverlay']){const root=document.getElementById(id);if(root&&!root.hidden&&getComputedStyle(root).display!=='none'){const action=root.querySelector('.scs-rev1-back');if(action){action.click();const pane=root.querySelector('[data-scs-workspace-content]');if(pane)pane.scrollTop=0;break;}}}};header.insertBefore(back,header.querySelector('strong'));}
-  if(back.hidden===!!preview)back.hidden=!preview;
+  if(!back){back=document.createElement('button');back.type='button';back.dataset.tournamentHomeBack='';back.textContent='‹';back.setAttribute('aria-label','Back to Tournament');back.onclick=()=>{for(const id of ['scsGroupTournament','scsTeamTournament','scsTournamentOverlay']){const root=document.getElementById(id);if(root&&!root.hidden&&getComputedStyle(root).display!=='none'){const action=root.querySelector('[data-event-return-home]')||root.querySelector('.scs-rev1-back');if(action){if(eventReturnLocation)eventReturnLocation.pending=true;action.click();break;}}}};header.insertBefore(back,header.querySelector('strong'));}
+  const hideBack=!(isEvent||preview);if(back.hidden!==hideBack)back.hidden=hideBack;
  }
  function refreshHeader(){let active=null;for(const id of ['scsGroupTournament','scsTeamTournament','scsTournamentOverlay']){const root=document.getElementById(id);if(root&&!root.hidden&&getComputedStyle(root).display!=='none')active=root;}const header=document.getElementById('scsTournamentPersistentHeader'),title=document.getElementById('scsTournamentDynamicTitle');updateHeaderNavigation(header,active);if(active?.dataset.eventName){if(title&&title.textContent!==active.dataset.eventName)title.textContent=active.dataset.eventName;if(header){header.dataset.eventIdentity=active.dataset.eventIdentity;const bg=active.style.getPropertyValue('--scs-event-bg');if(header.style.getPropertyValue('--scs-event-bg')!==bg)header.style.setProperty('--scs-event-bg',bg);}}else if(header){delete header.dataset.eventIdentity;header.style.removeProperty('--scs-event-bg');}}
  return {palette,paint,label,apply,clear,refreshHeader};

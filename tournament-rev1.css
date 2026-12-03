@@ -594,3 +594,7 @@ body.app-light :is(#scsGroupTournament#scsGroupTournament,#scsTeamTournament#scs
 :is(#scsTournamentOverlay,#scsGroupTournament,#scsTeamTournament) .scs-court-allocation-editor .scs-court-count-stepper input{background:transparent!important;color:#fff!important;border:0!important;font-size:25px!important;font-weight:750!important;padding:0!important;margin:0!important;width:48px!important;text-align:center!important}
 :is(#scsTournamentOverlay,#scsGroupTournament,#scsTeamTournament) .scs-court-allocation-editor .scs-court-count-stepper button{background:transparent!important;color:#a9c4d7!important;border:0!important;font-size:25px!important;padding:0!important;min-width:0!important;width:34px!important}
 :is(#scsTournamentOverlay,#scsGroupTournament,#scsTeamTournament) .scs-court-allocation-editor button.scs-save-event-courts{background:#245b84!important;color:#fff!important;font-size:19px!important}
+
+/* Three event destinations; Tournament itself has no bottom navigation. */
+:is(html:root[data-scs-sport],html) body:is(body,[class]) :is(#scsTournamentOverlay,#scsGroupTournament,#scsTeamTournament).scs-workspace-shell nav.scs-three-tab-nav.scs-tm-bottom-nav{grid-template-columns:repeat(3,minmax(0,1fr))!important}
+[data-event-return-home][hidden]{display:none!important}
