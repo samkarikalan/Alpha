@@ -30,7 +30,9 @@ function positive(n){return Number.isInteger(Number(n))&&Number(n)>0?Number(n):0
 function eventId(s){return s?._scsKoEventId||s?._scsGroupEventId||s?._scsClientTournamentId||s?.id;}
 function sameEvent(s,events,aliases){return events.find(e=>String(e.cloudId||'')!==''&&String(e.cloudId)===String(s?._scsCloudTournamentId))||events.find(e=>String(e.id)===String(eventId(s)))||(aliases.some(id=>id&&[s?._scsParentTournamentId,s?._scsKoMainId,s?._scsTeamMainId].includes(id))?events.find(e=>String(e.id)===String(s?._scsEventId)):null);}
 function liveCourtSessions(options,states,sessions){const live=window.SCSLiveMatches?.values?.()||[],rows=(sessions||[]).map(row=>window.SCSLiveMatches?.overlay?SCSLiveMatches.overlay('sessions',row,live):row);if(!window.SCSLiveMatches?.overlay)return rows;for(const {state:s} of states||[]){if(!s||s.assignments||s.encounters||s._scsMainTournament||!live.some(m=>m.tournament_id===s._scsCloudTournamentId)||rows.some(row=>(row.rounds_data||[]).some(r=>r.tournament?._scsCloudTournamentId===s._scsCloudTournamentId)))continue;rows.push(SCSLiveMatches.overlay('sessions',{id:'live-matches:'+s._scsCloudTournamentId,rounds_data:[{round:1,tournament:s,numCourts:Number(s.numCourts||s.courtCount)||0,games:[]}]},live));}return rows;}
+function currentMatchStates(states){const live=window.SCSLiveMatches?.values?.()||[];return (states||[]).map(row=>row.state?._scsCloudTournamentId&&window.SCSLiveMatches?.overlay?{...row,state:SCSLiveMatches.overlay('tournaments',{id:row.state._scsCloudTournamentId,format:row.state.assignments?'group':row.state.encounters?'team':'knockout',state:row.state},live).state}:row);}
 function model(options,states,sessions){
+ states=currentMatchStates(states);
  sessions=liveCourtSessions(options,states,sessions);
  sessions=window.SCSCourtCenter?.tournamentSessionViews?SCSCourtCenter.tournamentSessionViews(sessions):sessions;
  const events=options.events||[],aliases=options.aliases||[],byCourt=new Map();let total=positive(options.courtCount);const configured=total>0;
@@ -54,6 +56,7 @@ function markup(data){const active=[...data.byCourt.values()].flat(),running=act
 }
 // Presentation only: fixtures and advancement remain owned by the event engine.
 function assignmentModel(options,states,sessions){
+ states=currentMatchStates(states);
  sessions=liveCourtSessions(options,states,sessions);
  sessions=window.SCSCourtCenter?.tournamentSessionViews?SCSCourtCenter.tournamentSessionViews(sessions):sessions;
  const courts=model(options,states,sessions),items=[],busyNames=new Set();
