@@ -1,19 +1,13 @@
-RECHECKED iAssign ALGORITHM — EVENT LOCAL / MASTER SHARED
+ASSIGNMENT SETTINGS CARD UI UPDATE
 
-Deploy these THREE frontend files over the existing per-event iAssign app. Reopen the app to load the new service-worker cache. No Worker deployment or SQL change is required.
+Deploy these THREE frontend files over the current Tournament app. Reopen the app to load the new service-worker cache. No Cloudflare Worker or SQL update is required.
 
-EVENT MODE (Master OFF):
-1. Use the current event device's healthy editing lease and locally known assignment queue.
-2. When approval is confirmed by the server and its durable receipt completes, apply that approval response locally and free its court. No extra match-list refresh is needed.
-3. Immediately choose the next eligible fixture for this event/stage with available players and an allocated free court.
-4. Preserve/set its private scoring password, save the assignment intent and its original proof locally, then send it immediately. The server still validates and confirms the write. No per-assignment editor-status or match-list polling is performed for a healthy event lease.
-5. A temporary local save resumes on completion; a lost/expiring lease needs recovery and genuine locks/review remain protected.
+Assign matches now has a collapsible Assignment Settings card matching the sample: Master assignment, iAssign, Courts per event with +/- count steppers, tournament court total, and Save event courts. Gold and Silver labels use their matching colors.
 
-MASTER MODE (Master ON):
-Refresh shared published setup and match state before selecting across events. Use confirmed server setup rather than unconfirmed local edits. Lease acquisition and all existing write validations remain enforced. Reads triggered by this check do not create a refresh loop.
+Courts per event remains under the Settings tab. Both locations share the same draft values and saved allocation state. Changing a value in one tab immediately appears in the other; server refreshes preserve unsaved drafts. Save works from either tab through the existing durable court API, editing-password/lease proofs and server receipts. Counts cannot exceed total capacity; decreases are sent before increases to free capacity. Occupied courts remain protected. Partial failures retain remaining drafts and identify the error.
 
-BACKGROUND:
-Five-minute discovery of other-device changes remains unchanged. Manual Refresh is immediate. Password requests and write confirmations remain server operations. There is no new polling timer.
+The disclosure remembers its open/closed state across Home redraws. Collapsing it does not turn iAssign off. No assignment algorithm, five-minute refresh policy, scoring or approval behavior was changed.
 
-VERIFICATION:
-The held-approval-save test fills the next fixture without Refresh or clock advance and asserts ZERO match-list/editor-status/acquire/takeover requests during normal event refill. Master tests assert shared setup/match reads before publication. Existing scope, private-password, approval/immutable result, court/players, lifecycle and five-minute checks remain covered.
+Verified: real Worker and fenced SQL saves from both tabs; shared drafts and refresh retention; capacity validation before requests; release-before-increase; occupied-court rejection; Master/iAssign switches; collapse retention; mobile widths 320/390/590; iAssign immediate approval refill, confirmed-court authority, navigation and five-minute refresh regressions.
+
+The app files are prepared and tested locally; upload/deployment of the frontend is still required.
