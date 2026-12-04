@@ -327,22 +327,26 @@ async function pickRegisteredRoster(onDone, providers={}){
 api.players.pickRegisteredRoster=pickRegisteredRoster;
 
 // One tournament-wide player selector. Competition modules own pair/group rules.
-api.players.select=async function({selected=[],onDone,onCancel}={}){
+api.players.select=async function({selected=[],onDone,onCancel,host:requestedHost}={}){
  const selectedMap=new Map((selected||[]).filter(p=>p&&p.player).map(p=>[String(p.subClubId||p.subClub||'')+'|'+String(p.playerId||p.player).toLowerCase(),p]));
  const modal=document.createElement('section');modal.className='scs-tm-entry-modal scs-api-player-selector';modal.setAttribute('role','dialog');modal.setAttribute('aria-modal','true');
  modal.innerHTML='<div class="scs-tm-entry-editor scs-team-club-editor"><div class="scs-team-club-scroll"><div class="scs-team-editor-head"><h3>Tournament Players Manager</h3><p>Select players from the selected main club and its sub-clubs</p></div><label>Club filter<select data-subclub><option value="">All — main club and sub-clubs</option></select></label><p data-status role="status">Loading sub-clubs…</p><div data-players></div><h4 data-count>Selected players ('+selectedMap.size+')</h4></div><div class="scs-tm-import-actions"><button type="button" data-cancel>'+esc(tx('scsTournamentCancel','Cancel'))+'</button><button type="button" class="scs-tm-primary" data-done>'+esc(tx('scsTournamentDone','Done'))+'</button></div></div>';
  // Mount inside the invoking tournament overlay so its existing modal CSS and
  // stacking context apply. In particular, Team Tournament has a high-z-index
  // overlay and a body-mounted selector would be hidden underneath it on iOS.
- // Keep the existing shared selector within the *visible invoking page*.
- // Group -> Knockout has two visible parent overlays; the knockout is the
- // foreground page, regardless of which element retained keyboard focus.
+ // The invoking event explicitly owns the selector. Background overlays can
+ // have different viewer permissions and must not disable this event’s roster.
  const visibleKnockout=document.querySelector('#scsTournamentOverlay:not([hidden])');
  const focusedHost=document.activeElement?.closest?.('.scs-team-overlay, .scs-gt-overlay, .scs-tm-overlay');
- const host=visibleKnockout || focusedHost || document.querySelector('#scsGroupTournament:not([hidden])') || document.querySelector('#scsTeamTournament:not([hidden])') || document.body;
+ const host=(requestedHost?.isConnected&&!requestedHost.hidden?requestedHost:null) || focusedHost || visibleKnockout || document.querySelector('#scsGroupTournament:not([hidden])') || document.querySelector('#scsTeamTournament:not([hidden])') || document.body;
+ // Keep the editor-owned picker above background tournament overlays on iOS.
+ const oldLayer={value:host.style.getPropertyValue('z-index'),priority:host.style.getPropertyPriority('z-index')};
+ let layerRestored=false;const restoreLayer=()=>{if(layerRestored)return;layerRestored=true;layerWatch.disconnect();if(host.style.getPropertyValue('z-index')==='2147483500'){if(oldLayer.value)host.style.setProperty('z-index',oldLayer.value,oldLayer.priority);else host.style.removeProperty('z-index');}};
+ const layerWatch=new MutationObserver(()=>{if(!modal.isConnected)restoreLayer();});
+ if(host!==document.body){host.style.setProperty('z-index','2147483500','important');layerWatch.observe(host,{childList:true});}
  host.appendChild(modal);
  const sel=modal.querySelector('[data-subclub]'),status=modal.querySelector('[data-status]'),list=modal.querySelector('[data-players]'),count=modal.querySelector('[data-count]');
- const finish=(value)=>{modal.remove();if(value===null){if(onCancel)onCancel();return null}if(onDone)onDone(value.map(p=>({playerId:p.playerId||null,player:p.player,subClubId:p.subClubId||null,subClub:p.subClub,gender:p.gender,level:p.level})));return value};
+ const finish=(value)=>{modal.remove();restoreLayer();if(value===null){if(onCancel)onCancel();return null}if(onDone)onDone(value.map(p=>({playerId:p.playerId||null,player:p.player,subClubId:p.subClubId||null,subClub:p.subClub,gender:p.gender,level:p.level})));return value};
  modal.querySelector('[data-cancel]').onclick=()=>finish(null);
  const redrawCount=()=>count.textContent='Selected players ('+selectedMap.size+')';
  let clubs=[],mainClub=null;
