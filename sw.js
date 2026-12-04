@@ -2,14 +2,14 @@
 /* Sports Club Scheduler service worker — complete installed-app updates. */
 const APP_BASE = new URL('./', self.location.href);
 const CACHE_PREFIX = 'scs-repo-cache-' + encodeURIComponent(APP_BASE.pathname) + '-';
-const CACHE_NAME = CACHE_PREFIX + 'Rev1-20261204-Full-40';
+const CACHE_NAME = CACHE_PREFIX + 'Rev1-20261204-Full-41';
 const APP_SHELL = './index.html?v=Rev1';
 
 const ASSETS = [
   './scoreboard-reference.css',
-  './tournament-assignment-order.js?v=Rev1', './tournament-rev1.css?v=Rev1-20261204-Full-40',
-  './tournament-local.js?v=Rev1-20261204-Full-40',
-  './workspace-bounds.js?v=V965-R3', './tournament-score-sync.js?v=V965-R3', './tournament-courts.js?v=Rev1-20261204-Full-40', './event-court-pool.js?v=Rev1-20261204-Full-40',
+  './tournament-assignment-order.js?v=Rev1-20261204-Full-41', './tournament-rev1.css?v=Rev1-20261204-Full-41',
+  './tournament-local.js?v=Rev1-20261204-Full-41',
+  './workspace-bounds.js?v=V965-R3', './tournament-score-sync.js?v=V965-R3', './tournament-courts.js?v=Rev1-20261204-Full-41', './event-court-pool.js?v=Rev1-20261204-Full-41',
   './sport-context.js?v=V939', './single-login.js?v=V939', './scoreboard-app.js?v=V965-R3', './sport-pwa.js?v=V939', './slot-options.js?v=V939',
   './badminton/index.html?v=Rev1', './pickleball/index.html?v=Rev1', './scoreboard/index.html?v=Rev1', './tournaments/index.html?v=Rev1',
   './badminton/manifest.json?v=V939', './pickleball/manifest.json?v=V939', './scoreboard/manifest.json?v=V965-R3', './tournaments/manifest.json?v=V965-R3',
@@ -20,7 +20,7 @@ const ASSETS = [
   './sport-theme.js?v=V939',
   APP_SHELL,
   './scs-practice-card-pro.png', './scs-tournament-card-pro.png', './scs-practice-card-textfree.png', './scs-tournament-card-textfree.png',
-  './shared-court-popup.js?v=V965-R3', './scs-api.js?v=Rev1-20261204-Full-40', './tournament-engine.js?v=V965-R3', './team-tournament.js?v=Rev1-20261204-Full-40', './shared-match-center.js?v=V965-R3', './group-tournament.js?v=Rev1-20261204-Full-40', './tournament-team-picker.js?v=V911', './tournament-players-page.js?v=Rev1-20261204-Full-40', './tournament-bracket.js?v=Rev1-20261204-Full-40', './pickleball-scoring.js?v=V965-R3', './scoring.js?v=V965-R3', './standalone-scoring.js?v=V965-R3', './court-center.js?v=V965-R3', './offline-db.js?v=V149', './full-schedule.js?v=V626', './snapshot.js?v=V911', './unfinished-rounds.js?v=V939', './supabase.js?v=V965-R3', './auth.js?v=V939',
+  './shared-court-popup.js?v=V965-R3', './scs-api.js?v=Rev1-20261204-Full-41', './tournament-engine.js?v=V965-R3', './team-tournament.js?v=Rev1-20261204-Full-41', './shared-match-center.js?v=V965-R3', './group-tournament.js?v=Rev1-20261204-Full-41', './tournament-team-picker.js?v=V911', './tournament-players-page.js?v=Rev1-20261204-Full-41', './tournament-bracket.js?v=Rev1-20261204-Full-41', './pickleball-scoring.js?v=V965-R3', './scoring.js?v=V965-R3', './standalone-scoring.js?v=V965-R3', './court-center.js?v=V965-R3', './offline-db.js?v=V149', './full-schedule.js?v=V626', './snapshot.js?v=V911', './unfinished-rounds.js?v=V939', './supabase.js?v=V965-R3', './auth.js?v=V939',
   './authUI.js?v=V939', './subscription.js?v=V911', './HomeScreen.js?v=V939', './role-workspaces.js?v=V939', './round-walkthrough.js?v=V911', './scoreboard-walkthrough.js?v=V911', './knockout-walkthrough.js?v=V911', './workspace-help.js?v=V965-R3', './member-home-empty.js?v=V911',
   './engjap.js?v=V939', './main.js?v=V919', './games.js?v=V939',
   './round-assistant.js?v=V919', './offline-rounds.js?v=V939', './rounds.js?v=V939', './mbm.js?v=V626', './players.js?v=V919',
