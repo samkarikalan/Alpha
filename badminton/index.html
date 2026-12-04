@@ -1,7 +1,8 @@
 <!DOCTYPE html>
 <!-- CLUBS v1.7.4 -->
-<html lang="en" data-scs-sport="badminton" data-scs-sport-app="badminton">
+<html lang="en" data-scs-app="badminton">
 <head>
+  <meta name="scs-release" content="Rev1-20261204-Full-23">
   <base href="../">
   <script src="sport-context.js?v=V939"></script>
   <script>
@@ -85,7 +86,7 @@
 
   <link rel="apple-touch-icon" sizes="180x180" href="badminton/icon-180.png?v=V939">
   <link rel="manifest" href="badminton/manifest.json?v=V939">
-  <meta name="theme-color" content="#0D2D59" id="metaThemeColor">
+  <meta name="theme-color" content="#0f0f13" id="metaThemeColor">
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-status-bar-style" content="black">
   <meta name="apple-mobile-web-app-title" content="SCS Badminton">
@@ -194,7 +195,19 @@
 window.scsTournamentParentStack=[];
 window.scsTournamentRememberParent=function(id){var e=document.getElementById(id);if(!e)return;window.scsTournamentParentStack.push({id:id,top:e.scrollTop,windowTop:window.scrollY});window.scsTournamentReturnPage=id;};
 window.scsReturnToTournamentParent=function(){var stack=window.scsTournamentParentStack||[];var parent=stack.pop();window.scsTournamentReturnPage=stack.length?stack[stack.length-1].id:null;if(!parent)return;var e=document.getElementById(parent.id);if(e){e.hidden=false;requestAnimationFrame(function(){e.scrollTop=parent.top;window.scrollTo(0,parent.windowTop);});}};
-function scsOpenTournamentManager(){if(typeof scsRefreshHomeClubCard==='function')scsRefreshHomeClubCard();var e=document.getElementById('scsTournamentManager');if(e){scsTournamentManagerStatus();e.hidden=false;if(typeof scsTournamentRefreshClubAccess==='function')scsTournamentRefreshClubAccess()}if(typeof scsTournamentHydrateCloud==='function')scsTournamentHydrateCloud().then(function(restored){if(restored)scsTournamentManagerStatus()}).catch(function(){})}
+const scsTournamentDataFlights=new Map(),scsTournamentDataChecked=new Map();
+function scsTournamentDataStatus(message,retry=false){const root=document.getElementById('scsTournamentManager');if(!root)return;let status=document.getElementById('scsTournamentDataStatus');if(!status){status=document.createElement('p');status.id='scsTournamentDataStatus';status.setAttribute('role','status');status.style.cssText='margin:12px 18px;padding:12px;border-radius:10px;background:#17384d;color:#e1efff;font:14px/1.5 system-ui';const live=root.querySelector('#scsTournamentHomeLive');if(live)live.before(status);else root.append(status);}status.replaceChildren(document.createTextNode(message));if(retry){const button=document.createElement('button');button.type='button';button.textContent='Retry download';button.style.cssText='margin-left:10px;padding:8px 12px;border:1px solid #88b8db;border-radius:8px;background:#176ac0;color:white;font:inherit';button.onclick=()=>scsLoadClubTournamentData(true);status.append(button);}}
+async function scsLoadClubTournamentData(force=false){
+ const user=typeof authGetUser==='function'?authGetUser():null,club=typeof getMyClub==='function'?getMyClub():null;
+ if(!user?.id){scsTournamentDataStatus('Sign in to load your club tournaments.');return false;}
+ if(!club?.id){scsTournamentDataStatus('Select a club to load its tournaments.');return false;}
+ const key=user.id+'|'+club.id,current=()=>typeof authGetUser==='function'&&typeof getMyClub==='function'&&key===authGetUser()?.id+'|'+getMyClub()?.id;
+ if(scsTournamentDataFlights.has(key))return scsTournamentDataFlights.get(key);
+ if(navigator.onLine===false){scsTournamentDataStatus('You are offline. Connect to download the latest tournament data.',true);return false;}
+ if(!force&&Date.now()-(scsTournamentDataChecked.get(key)||0)<300000){scsTournamentDataStatus('Club tournament data is up to date.');return true;}
+ const task=Promise.resolve().then(async()=>{try{if(navigator.onLine===false)throw Error('You are offline. Connect to download the latest tournament data.');if(!window.SCSTournamentLocal||!window.SCSLiveMatches)throw Error('Tournament data services are still loading. Please retry.');scsTournamentDataStatus('Checking club tournament updates…');if(await SCSTournamentLocal.pullShared({id:null})!==true)throw Error('Could not download this club’s tournaments.');if(!current())return false;scsTournamentDataStatus('Checking match scores and approvals…');if(!Array.isArray(await SCSLiveMatches.refresh(true)))throw Error('Could not download match scores and approvals.');if(!current())return false;scsTournamentDataChecked.set(key,Date.now());scsTournamentDataStatus('Club tournament data is up to date.');if(typeof scsTournamentManagerStatus==='function')scsTournamentManagerStatus();if(typeof scsRefreshHomeLiveTournaments==='function')scsRefreshHomeLiveTournaments();return true;}catch(error){if(current())scsTournamentDataStatus(error.message||'Could not download tournament data. Please retry.',true);return false;}finally{scsTournamentDataFlights.delete(key);}});scsTournamentDataFlights.set(key,task);return task;
+}
+function scsOpenTournamentManager(){document.getElementById('scsTournamentConnection')?.remove();var e=document.getElementById('scsTournamentManager');if(e){e.hidden=false;scsTournamentManagerStatus();if(typeof scsTournamentRefreshClubAccess==='function')scsTournamentRefreshClubAccess()}if(typeof scsRefreshHomeClubCard==='function')scsRefreshHomeClubCard();requestAnimationFrame(()=>{scsLoadClubTournamentData();});}
 window.scsTournamentManagerOpenSection=async function(section){
   if(section==='home')return;
   var saved=null,group=null,last='';try{saved=JSON.parse(localStorage.getItem('scs_knockout_tournament_v94')||'null');group=JSON.parse(localStorage.getItem('scs_group_tournament_ui_v1')||'null');last=localStorage.getItem('scs_last_tournament_type')||''}catch(_){}
@@ -286,7 +299,7 @@ async function scsTournamentRefreshClubAccess(){
  }catch(_){if(scsTournamentClubId()!==requestId)return;scsTournamentManagerAccess={clubId:id,checked:false,authorized:false}}
  paint();
 }
-function scsTournamentManagerStart(){if(!scsTournamentRequireClub())return;scsTournamentRememberParent('scsTournamentManager');scsCloseTournamentManager();scsOpenTournamentTypePicker()}
+async function scsTournamentManagerStart(){if(!scsTournamentRequireClub())return;scsTournamentRememberParent('scsTournamentManager');scsCloseTournamentManager();scsOpenTournamentTypePicker()}
 let scsMyTournamentFilter='live';
 function scsSetMyTournamentFilter(filter){
  scsMyTournamentFilter=filter==='completed'?'completed':'live';
@@ -317,32 +330,10 @@ function scsMyTournamentDisplayStatus(row){
  return scsMyTournamentStarted(row)?'live':row.status||'draft';
 }
 function scsGroupKnockoutTournamentRows(rows){
- // Shared parent/event grouping for Knockout, Group and Team. Never group by title.
- const parents=new Map(), grouped=new Map(), result=[];
- // Rows arrive newest first. Keep the newest master snapshot for each stable
- // client ID instead of overwriting it with progressively older duplicates.
- rows.forEach(r=>{const s=r.state||{},key=r.format+':'+s._scsClientTournamentId;if(s._scsMainTournament&&s._scsClientTournamentId&&!parents.has(key))parents.set(key,r)});
- rows.forEach(r=>{
-  const s=r.state||{};
-  const parentId=s._scsParentTournamentId||s._scsTeamMainId||s._scsKoMainId||'';
-  if(!parentId){if(!s._scsMainTournament)result.push(r);return}
-  const parentRecord=Array.from(parents.values()).find(p=>(p.state||{})._scsClientTournamentId===parentId);const key=(parentRecord?parentRecord.format:s._scsParentFormat||r.format)+':'+parentId;
-  let parent=grouped.get(key);
-  if(!parent){
-   const record=parents.get(key);
-   parent=record?{...record}:{...r,title:s._scsParentTournamentTitle||s._scsKoMainTitle||r.title};
-   parent._scsParentClientId=parentId;
-   parent._scsLeagueRows=[];
-   grouped.set(key,parent);result.push(parent);
-  }
-  if(!s._scsMainTournament)parent._scsLeagueRows.push(r);
-  if(new Date(r.updated_at||0)>new Date(parent.updated_at||0))parent.updated_at=r.updated_at;
-  // Status is rolled up after all event rows are collected.
- });
- // Include main records with no leagues, including incomplete draft tournaments.
- rows.forEach(r=>{const s=r.state||{};if(s._scsMainTournament&&s._scsClientTournamentId&&!grouped.has(r.format+':'+s._scsClientTournamentId)){
-  result.push({...r,_scsParentClientId:s._scsClientTournamentId,_scsLeagueRows:[]});
- }});
+ // Only actual parent tournament records belong on My Tournaments.
+ const parents=new Map(),aliases=new Map(),result=[];
+ for(const row of rows){const state=row.state||{};if(state._scsMainTournament!==true)continue;const id=state._scsClientTournamentId||state.id||row.id,key=row.format+':'+id;if(parents.has(key))continue;const parent={...row,_scsParentClientId:id,_scsLeagueRows:[]};parents.set(key,parent);result.push(parent);for(const ref of [row.id,state.id,state._scsClientTournamentId])if(ref)aliases.set(String(ref),parent);}
+ for(const row of rows){const state=row.state||{};if(state._scsMainTournament)continue;const ref=state._scsParentTournamentId||state._scsTeamMainId||state._scsKoMainId,parent=ref&&aliases.get(String(ref));if(!parent)continue;parent._scsLeagueRows.push(row);if(new Date(row.updated_at||0)>new Date(parent.updated_at||0))parent.updated_at=row.updated_at;}
  return result.map(function(row){
   // A main tournament is Completed only when explicitly marked so.
   if(scsMyTournamentCompleted(row))return row;
@@ -371,12 +362,13 @@ function scsTournamentCardDate(row,completed){
  return {label:(finished?'Completed ':'Updated ')+day+' · '+time,datetime:date.toISOString()};
 }
 // Native details menus retain keyboard support; close menus when leaving the card.
-document.addEventListener('click',function(event){document.querySelectorAll('#scsTournamentContinue .scs-tm-card-menu[open]').forEach(function(menu){if(!menu.contains(event.target))menu.open=false;});});
-document.addEventListener('keydown',function(event){if(event.key==='Escape')document.querySelectorAll('#scsTournamentContinue .scs-tm-card-menu[open]').forEach(function(menu){menu.open=false;menu.querySelector('summary').focus();});});
-function scsRenderMyTournamentRows(){
- const box=document.getElementById('scsTournamentContinueList');if(!box)return;
- scsSyncMyTournamentTabs();
- const rows=scsMyTournamentRows.filter(r=>scsMyTournamentFilter==='completed'?scsMyTournamentCompleted(r):!scsMyTournamentCompleted(r));
+document.addEventListener('click',function(event){document.querySelectorAll(':is(#scsTournamentContinue,#scsTournamentHomeLive) .scs-tm-card-menu[open]').forEach(function(menu){if(!menu.contains(event.target))menu.open=false;});});
+document.addEventListener('keydown',function(event){if(event.key==='Escape')document.querySelectorAll(':is(#scsTournamentContinue,#scsTournamentHomeLive) .scs-tm-card-menu[open]').forEach(function(menu){menu.open=false;menu.querySelector('summary').focus();});});
+function scsRenderMyTournamentRows(options){
+ const box=options?.box||document.getElementById('scsTournamentContinueList');if(!box)return;
+ if(!options)scsSyncMyTournamentTabs();
+ const rows=options?.rows||scsMyTournamentRows.filter(r=>scsMyTournamentFilter==='completed'?scsMyTournamentCompleted(r):!scsMyTournamentCompleted(r));
+ if(options&&!rows.length){box.innerHTML='<div class="scs-tmgr-empty">No live tournaments yet.</div>';return}
  if(!rows.length){box.innerHTML='<div class="scs-tmgr-empty">'+(scsMyTournamentFilter==='completed'?'No completed tournaments for this club.':'No active tournaments yet. Start a new tournament below.')+'</div>';return}
  box.innerHTML=rows.map(function(row){
   const format=row.format==='team'?'team':row.format==='group'?'group':'knockout';
@@ -389,9 +381,10 @@ function scsRenderMyTournamentRows(){
   const title=scsTournamentEscape(row.title||'Tournament');
   const date=scsTournamentCardDate(row,completed);
   const action=completed?'View results':tone==='live'?'Open live':tone==='draft'?'Continue setup':'Continue tournament';
-  const onOpen=row._scsLocalOnly?(format==='team'?'scsContinueTeamTournament()':format==='group'?'scsContinueGroupTournament()':'scsContinueKnockoutTournament()'):completed
+  let onOpen=row._scsLocalOnly?(format==='team'?'scsContinueTeamTournament()':format==='group'?'scsContinueGroupTournament()':'scsContinueKnockoutTournament()'):completed
    ?`scsOpenMyCompletedTournament(decodeURIComponent('${id}'),'${format}')`
    :`scsOpenContinueTournament(decodeURIComponent('${id}'),'${format}')`;
+  if(options?.home)onOpen=onOpen.replace(/\)$/,",'scsTournamentManager')");
   const menu=row._scsLocalOnly?'':`<details class="scs-tm-card-menu"><summary aria-label="Options for ${title}">⋯</summary><div class="scs-tm-card-menu-panel"><button type="button" class="scs-tmgr-tournament-delete" data-delete-tournament="${scsTournamentEscape(row.id||'')}" onclick="scsDeleteTournament(event,decodeURIComponent('${id}'),'${format}',decodeURIComponent('${encodeURIComponent(row.title||'Tournament').replace(/'/g,'%27')}'))">Delete tournament</button></div></details>`;
   return '<article class="scs-tmgr-tournament-card '+format+'"><header class="scs-tm-card-top"><small class="scs-tm-card-format"><span aria-hidden="true">'+(completed?'♜':format==='knockout'?'▦':format==='group'?'◎':'♧')+'</span> '+label+'</small><span class="scs-tm-status scs-tm-status-'+tone+'">'+status+'</span>'+menu+'</header><button type="button" class="scs-tmgr-tournament-open" onclick="'+onOpen+'"><strong class="scs-tm-card-title">'+title+'</strong><time class="scs-tm-card-date"'+(date.datetime?' datetime="'+date.datetime+'"':'')+'>'+scsTournamentEscape(date.label)+'</time><span class="scs-tm-card-action">'+action+'<span aria-hidden="true">→</span></span></button></article>';
 
@@ -400,6 +393,18 @@ function scsRenderMyTournamentRows(){
 async function scsOpenMyCompletedTournament(id,format){
  // Open the saved tournament's existing event home, not the legacy live viewer.
  await scsOpenContinueTournament(id,format);
+}
+let scsHomeLiveRequest=0;
+async function scsRefreshHomeLiveTournaments(){
+ const box=document.getElementById('scsTournamentHomeLiveList');if(!box)return;
+ const request=++scsHomeLiveRequest,club=typeof getMyClub==='function'?getMyClub()?.id:null;
+ if(!club){box.innerHTML='<p class="scs-tmgr-empty">Select a club to see live tournaments.</p>';return;}
+ box.innerHTML='<p class="scs-tmgr-empty">Loading live tournaments…</p>';
+ try{
+  const rows=await window.dbListClubTournaments(['draft','live','completed'])||[];
+  if(request!==scsHomeLiveRequest||getMyClub()?.id!==club)return;
+  scsRenderMyTournamentRows({box,home:true,rows:scsGroupKnockoutTournamentRows(rows).filter(row=>!scsMyTournamentCompleted(row)&&scsMyTournamentDisplayStatus(row)==='live')});
+ }catch(error){if(request===scsHomeLiveRequest)box.innerHTML='<p class="scs-tmgr-empty">Could not load live tournaments. Reopen Tournament Manager to retry.</p>';}
 }
 async function scsTournamentManagerMyTournaments(){if(!scsTournamentCanManage()&&!await window.SCSEventEditor?.canBrowse?.()){scsTournamentRequireClub();return;}scsMyTournamentFilter='live';return scsTournamentManagerContinue();}
 async function scsTournamentManagerContinue(){if(!scsTournamentCanManage()&&!await window.SCSEventEditor?.canBrowse?.()){scsTournamentRequireClub();return;}if(window.SCSTournamentLocal)await SCSTournamentLocal.ready();
@@ -416,11 +421,11 @@ async function scsTournamentManagerContinue(){if(!scsTournamentCanManage()&&!awa
  if(rows.length){scsMyTournamentRows=rows;scsRenderMyTournamentRows();return}
  scsMyTournamentRows=[];
  // Retain local recovery cards when no server rows are available, using the same two filters.
- const localKeys=[['team','scs_team_tournament_v1'],['group','scs_group_tournament_ui_v1'],['knockout','scs_knockout_tournament_v94']];
+ const localKeys=[['team','scs_team_main_tournament_v1'],['group','scs_group_multi_event_v1'],['knockout','scs_knockout_multi_event_v1']];
  localKeys.forEach(function(entry){
   let state=null;try{state=JSON.parse(localStorage.getItem(entry[1])||'null')}catch(_){}
-  if(!state)return;
-  const available=entry[0]==='team'?(state.encounters||[]).length:entry[0]==='group'?(state.created||state.started||(state.teamDrafts||[]).length||Object.keys(state.assignments||{}).length):true;
+  if(state?._scsMainTournament!==true)return;
+  const available=true;
   if(!available)return;
   scsMyTournamentRows.push({format:entry[0],title:state.title||state.name||(entry[0]==='knockout'?'Tournament':entry[0]==='team'?'Team Tournament':'Group Stage + Knockout'),status:state.status==='completed'||state.completed===true?'completed':state.live||state.started?'live':'draft',state:state,_scsLocalOnly:true});
  });
@@ -447,7 +452,7 @@ async function scsDeleteTournament(event,id,format,title){
   if(grouped&&grouped._scsParentClientId&&format==='knockout'){try{const main=JSON.parse(localStorage.getItem('scs_knockout_multi_event_v1')||'null');if(main&&(main._scsClientTournamentId||main.id)===grouped._scsParentClientId){(main.events||[]).forEach(e=>{localStorage.removeItem('scs_knockout_event_'+e.id);localStorage.removeItem('scs_knockout_assist_draft_v1-'+e.id)});localStorage.removeItem('scs_knockout_multi_event_v1')}}catch(_){}}
   scsMyTournamentRows=scsMyTournamentRows.filter(r=>String(r.id)!==String(id));
   scsRenderMyTournamentRows();
-  await scsTournamentManagerContinue();
+  if(!document.getElementById('scsTournamentManager').hidden)await scsRefreshHomeLiveTournaments();else await scsTournamentManagerContinue();
  }catch(e){alert(e&&e.message||'Server deletion failed. Tournament was not removed from the list.');await scsTournamentManagerContinue()}
  finally{if(button&&button.isConnected){button.disabled=false;button.textContent='Delete'}}
 }
@@ -455,10 +460,10 @@ async function scsContinueTeamTournament(){if(!scsTournamentCanManage()&&!await 
 async function scsContinueGroupTournament(){if(!scsTournamentCanManage()&&!await window.SCSEventEditor?.canBrowse?.()){scsTournamentRequireClub();return;}try{localStorage.setItem('scs_last_tournament_type','group')}catch(_){}scsTournamentRememberParent('scsTournamentContinue');var e=document.getElementById('scsTournamentContinue');if(e)e.hidden=true;if(window.SCSGroupTournament)SCSGroupTournament.open()}
 async function scsContinueKnockoutTournament(){if(!scsTournamentCanManage()&&!await window.SCSEventEditor?.canBrowse?.()){scsTournamentRequireClub();return;}try{localStorage.setItem('scs_last_tournament_type','knockout')}catch(_){}scsTournamentRememberParent('scsTournamentContinue');var e=document.getElementById('scsTournamentContinue');if(e)e.hidden=true;if(window.SCSTournament&&SCSTournament.enterSavedTournament)SCSTournament.enterSavedTournament()}
 let scsContinueOpenPending=false;
-async function scsOpenContinueTournament(id,format){
+async function scsOpenContinueTournament(id,format,sourceId='scsTournamentContinue'){
  if(window.SCSTournamentLocal)await SCSTournamentLocal.ready();
  if(scsContinueOpenPending)return;if(!scsTournamentCanManage()&&!await window.SCSEventEditor?.canBrowse?.()){scsTournamentRequireClub();return;}
- const chooser=document.getElementById('scsTournamentContinue');let remembered=false;
+ const chooser=document.getElementById(sourceId);let remembered=false;
  scsContinueOpenPending=true;
  try{
   if(!id||typeof window.dbAdoptTournamentById!=='function')throw Error('This tournament could not be loaded. Please try again.');
@@ -468,14 +473,14 @@ async function scsOpenContinueTournament(id,format){
   const available=format==='team'?window.SCSTeamTournament?.open:format==='group'?window.SCSGroupTournament?.open:format==='knockout'?window.SCSTournament?.continueSavedTournament:null;
   if(typeof available!=='function')throw Error('Tournament view is still loading. Reload the app and try again.');
   try{localStorage.setItem('scs_last_tournament_type',format)}catch(_){}
-  scsTournamentRememberParent('scsTournamentContinue');remembered=true;if(chooser)chooser.hidden=true;
+  scsTournamentRememberParent(sourceId);remembered=true;if(chooser)chooser.hidden=true;
   if(format==='team')await SCSTeamTournament.open('edit',row.state);
   else if(format==='group')await SCSGroupTournament.open();
   else await SCSTournament.continueSavedTournament(row);
  }catch(error){
   console.error('Could not open selected tournament:',error);
   if(chooser)chooser.hidden=false;
-  if(remembered){const stack=window.scsTournamentParentStack||[];if(stack[stack.length-1]?.id==='scsTournamentContinue')stack.pop();window.scsTournamentReturnPage=stack.length?stack[stack.length-1].id:null;}
+  if(remembered){const stack=window.scsTournamentParentStack||[];if(stack[stack.length-1]?.id===sourceId)stack.pop();window.scsTournamentReturnPage=stack.length?stack[stack.length-1].id:null;}
   alert(error.message||'Could not open this tournament. Please retry.');
  }finally{scsContinueOpenPending=false;}
 }
@@ -641,7 +646,10 @@ function scsStartKnockoutTournament(){
 
 
   <link rel="stylesheet" href="app.css?v=V965-R3">
-</head>
+<style>
+#scsTournamentHomeLive{margin-top:28px}
+#scsTournamentHomeLiveList{display:grid;gap:18px}
+</style></head>
 <body>
 <div id="scsPracticeSharedHeader" hidden><header class="scs-practice-manager-header scs-phase1-ref-header">
   <div class="scs-phase1-ref-titlebar">
@@ -695,7 +703,7 @@ function scsStartKnockoutTournament(){
       <div class="simple-welcome" aria-label="Choose SCS mode">
         <div class="simple-welcome-header">
           <div class="simple-welcome-brand" aria-label="SCS, scs-app.com">
-            <img class="simple-welcome-logo" src="badminton/icon-192.png?v=V939" alt="SCS — Badminton and Pickleball">
+            <img class="simple-welcome-logo" src="scs-icon-192.png?v=V921" alt="SCS — Badminton and Pickleball">
             <div class="simple-welcome-brand-copy">
               <strong data-scs-sport-brand>SCS-Badminton</strong>
               <span>scs-app.com</span>
@@ -987,7 +995,7 @@ function scsStartKnockoutTournament(){
 
   <header class="auth-app-header" aria-label="SCS">
     <div class="auth-app-brand">
-      <img src="badminton/icon-192.png?v=V939" alt="SCS — Badminton and Pickleball">
+      <img src="scs-icon-192.png?v=V921" alt="SCS — Badminton and Pickleball">
       <span><strong data-scs-sport-brand>SCS-Badminton</strong><small>scs-app.com</small></span>
     </div>
     <div class="auth-app-tools">
@@ -4161,6 +4169,7 @@ window.scsActivityReturnHome=function(){
       <button type="button" onclick="SCSWorkspaceHelp.openGuide('knockout',this)"><span aria-hidden="true">⑂</span><span><strong>Knockout Guide</strong><small>Follow the highlighted setup steps</small></span><span aria-hidden="true">›</span></button>
       <button type="button" onclick="SCSWorkspaceHelp.openGuide('group',this)"><span aria-hidden="true">▦</span><span><strong>Round Robin + Knockout</strong><small>Set up groups and knockout stages</small></span><span aria-hidden="true">›</span></button>
     </section>
+    <section id="scsTournamentHomeLive" class="scs-home-guide-links" aria-labelledby="scsTournamentLiveTitle"><h2 id="scsTournamentLiveTitle">Live</h2><div id="scsTournamentHomeLiveList" class="scs-tmgr-tournament-list" aria-live="polite"></div></section>
     <p id="scsTournamentClubAccessNote" class="scs-tmgr-simple-hint" hidden>To create or manage tournaments, log in to a club from My Club. You can still watch tournaments or use Score a Match.</p>
 
   </section>
