@@ -667,3 +667,14 @@ html body #scsTournamentPersistentHeader #scsTournamentHeaderScoreRefresh{min-wi
 html body #scsTournamentHeaderScoreRefresh[aria-busy="true"]{opacity:.65}
 #scsScoreRefreshStatus{position:fixed;left:50%;top:calc(var(--scs-tournament-header-bottom,110px) + 8px);transform:translateX(-50%);z-index:2147483550;max-width:calc(100vw - 32px);box-sizing:border-box;margin:0;padding:10px 16px;border:1px solid #6faec6;border-radius:10px;background:#12364d;color:#edf7ff;font:14px/1.4 system-ui;box-shadow:0 5px 20px #0005}
 #scsScoreRefreshStatus[hidden]{display:none!important}
+
+/* Shared event/group bar: approved and playing use distinct segments. */
+.scs-rev1-overview .scs-progress-track.scs-progress-stacked{display:flex;overflow:hidden;background:#285b8e}
+.scs-rev1-overview .scs-progress-track.scs-progress-stacked>span{display:block;height:100%;flex-shrink:0;border-radius:0;background:none}
+.scs-rev1-overview .scs-progress-track.scs-progress-stacked>.scs-progress-approved,.scs-rev1-overview .scs-progress-bar-legend .scs-progress-approved{background:#26e978}
+.scs-rev1-overview .scs-progress-track.scs-progress-stacked>.scs-progress-playing,.scs-rev1-overview .scs-progress-bar-legend .scs-progress-playing{background:#19cfea}
+.scs-rev1-overview .scs-progress-bar-legend .scs-progress-remaining{background:#285b8e}
+.scs-rev1-overview .scs-progress-bar-legend{display:flex;flex-wrap:wrap;align-items:center;gap:8px 18px;margin:12px 0 8px;font-size:13px;color:#e6f1fc}
+.scs-rev1-overview .scs-progress-bar-legend>span{display:inline-flex;align-items:center;gap:6px}
+.scs-rev1-overview .scs-progress-bar-legend i{width:12px;height:12px;border-radius:3px;flex:none}
+.scs-rev1-overview .scs-progress-group .scs-progress-line{flex-wrap:wrap;gap:6px;font-size:13px}
