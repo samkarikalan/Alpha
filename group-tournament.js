@@ -599,18 +599,20 @@ function assignCourt(id,flow){
 }
 // Group Assist uses existing player, setup, group assignment and match cards.
 // The local group record is a draft until Step 4 confirms it.
+function groupAssistPublished(){return !!window.SCSTournamentLocal?.isPublishedEvent?.({_scsCloudTournamentId:cloudTournamentId});}
+function groupAssistStart(){return groupAssistPublished()&&!started?'<p role="status">Published to server. Ready to start.</p><button type="button" class="scs-gt-primary" data-start>Start Event →</button>':'';}
 function assistComplete(step){
  if(step===1)return teamDrafts.length>=2&&teamDrafts.every(team=>Array.isArray(team)&&team.length===2&&team[0]&&team[1]);
  if(step===2)return assistPatternReady&&groupSetupStatus().valid&&config.per===groupSetupStatus().per;
  if(step===3){for(let g=0;g<config.groups;g++)for(let t=0;t<config.per;t++)if(!Array.isArray(assignments[g+':'+t])||assignments[g+':'+t].length!==2)return false;return true}
  if(step===4)return Number.isInteger(Number(courtCount))&&courtCount>0;
  if(step===5)return ScsApi.events.validScoringRules(groupEventRules());
- if(step===6)return created;
+ if(step===6)return groupAssistPublished();
  return false;
 }
 function assistIndex(){
  const names=['Players and Teams','Setup Groups','Assign Teams to Groups','Courts','Sets & Points','Review & Publish'],colors=['#0f766e','#6d28d9','#b45c24','#2563eb','#0f766e','#2563eb'];
- return ScsApi.events.assist({title:'Group Stage + Knockout Assist',closeAction:'data-action="close"',steps:names.map((name,i)=>({name,color:colors[i],available:i===0||assistComplete(i),done:assistComplete(i+1),action:'data-assist-step="'+(i+1)+'"'}))}).replace(/<header>[\s\S]*?<\/header>/,'')+'<button type="button" class="scs-gt-primary" data-action="close">Done</button>';
+ return ScsApi.events.assist({title:'Group Stage + Knockout Assist',closeAction:'data-action="close"',steps:names.map((name,i)=>({name,color:colors[i],available:i===0||assistComplete(i),done:assistComplete(i+1),action:'data-assist-step="'+(i+1)+'"'}))}).replace(/<header>[\s\S]*?<\/header>/,'')+groupAssistStart()+'<button type="button" class="scs-gt-primary" data-action="close">Done</button>';
 }
 function assistView(){
  if(assistStep===1)return players()+teamsCard()+'<button class="scs-gt-primary" data-assist-done="1">Done</button>';
@@ -618,7 +620,7 @@ function assistView(){
  if(assistStep===3)return card('Assign Teams to Groups',groupSwapControls())+groups()+'<button class="scs-gt-primary" data-assist-done="3">Done</button>';
  if(assistStep===4)return card('Number of courts','<p>Choose the courts allocated to this event.</p><div class="scs-tm-court-picker"><button type="button" data-event-courts="-1" aria-label="Fewer courts">−</button><b data-event-court-count>'+courtCount+'</b><button type="button" data-event-courts="1" aria-label="More courts">+</button></div><button class="scs-gt-primary" data-assist-done="4">Done</button>');
  if(assistStep===5)return groupRulesSettings().replace('<button type="button" data-group-rule-apply>Apply scoring rules</button>','')+'<button class="scs-gt-primary" data-assist-done="5">Done</button>';
- if(assistStep===6)return card('Review & Publish','<h3>'+escapeHTML(title)+'</h3><p>'+config.groups+' groups · '+config.per+' teams per group · '+config.knockouts+' knockout tournament'+(config.knockouts===1?'':'s')+'</p><p>'+Object.keys(assignments).length+' / '+(config.groups*config.per)+' teams assigned.</p><p>'+courtCount+' courts · '+escapeHTML(groupRulesSummary())+'</p><p>Done saves on this device. Publish saves this event to the server.</p><button class="scs-gt-primary" data-assist-done="6">Done</button><button class="scs-gt-primary" data-assist-publish>Publish Event</button>');
+ if(assistStep===6)return card('Review & Publish','<h3>'+escapeHTML(title)+'</h3><p>'+config.groups+' groups · '+config.per+' teams per group · '+config.knockouts+' knockout tournament'+(config.knockouts===1?'':'s')+'</p><p>'+Object.keys(assignments).length+' / '+(config.groups*config.per)+' teams assigned.</p><p>'+courtCount+' courts · '+escapeHTML(groupRulesSummary())+'</p><p>Done saves on this device. Publish saves this event to the server.</p><button class="scs-gt-primary" data-assist-done="6">Done</button><button class="scs-gt-primary" data-assist-publish>Publish Event</button>')+groupAssistStart();
  return assistIndex();
 }
 let assistSaveBusy=false;
@@ -650,7 +652,7 @@ async function publishGroupAssist(){
   const snapshot=save(true);snapshot.created=true;
   const id=await SCSTournamentLocal.saveTournament('group',snapshot);await SCSTournamentLocal.settled();
   await SCSTournamentLocal.publishTournament(id);
-  if(el()===root&&groupEventId===event){cloudTournamentId=id;created=true;status.textContent='Published to server.';button.textContent='Publish Event';}
+  if(el()===root&&groupEventId===event){cloudTournamentId=id;created=true;assistStep=0;render();}
  }catch(error){status.textContent='Not published. Your setup is kept on this device. '+(error.message||'Please retry.');}
  finally{assistPublishBusy=false;if(button.isConnected){button.disabled=false;button.textContent='Publish Event';}}
 }
