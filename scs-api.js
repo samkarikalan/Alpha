@@ -332,9 +332,9 @@ api.players.pickRegisteredRoster=pickRegisteredRoster;
 // One tournament-wide player selector. Competition modules own pair/group rules.
 api.players.select=async function({selected=[],onDone,onCancel,host:requestedHost,editorState}={}){
  const selectedMap=new Map((selected||[]).filter(p=>p&&p.player).map(p=>[String(p.subClubId||p.subClub||'')+'|'+String(p.playerId||p.player).toLowerCase(),p]));
- const modal=document.createElement('section');modal.className='scs-tm-entry-modal scs-api-player-selector';modal.dataset.playerSelectorBuild='Full-28';modal.setAttribute('role','dialog');modal.setAttribute('aria-modal','true');
+ const modal=document.createElement('section');modal.className='scs-tm-entry-modal scs-api-player-selector';modal.dataset.playerSelectorBuild='Full-29';modal.setAttribute('role','dialog');modal.setAttribute('aria-modal','true');
  modal.innerHTML='<div class="scs-tm-entry-editor scs-team-club-editor"><div class="scs-team-club-scroll"><div class="scs-team-editor-head"><h3>Tournament Players Manager</h3><p>Select players from the selected main club and its sub-clubs</p></div><label>Club filter<select data-subclub><option value="">All — main club and sub-clubs</option></select></label><p data-status role="status">Loading sub-clubs…</p><div data-players></div><h4 data-count>Selected players ('+selectedMap.size+')</h4></div><div class="scs-tm-import-actions"><button type="button" data-cancel>'+esc(tx('scsTournamentCancel','Cancel'))+'</button><button type="button" class="scs-tm-primary" data-done data-player-done>'+esc(tx('scsTournamentDone','Done'))+'</button></div></div>';
- const buildLabel=document.createElement('small');buildLabel.textContent='Full-28';buildLabel.style.cssText='display:block;text-align:right;opacity:.65;font-size:11px;margin-top:6px';modal.querySelector('.scs-team-editor-head').append(buildLabel);
+ const buildLabel=document.createElement('small');buildLabel.textContent='Full-29';buildLabel.style.cssText='display:block;text-align:right;opacity:.65;font-size:11px;margin-top:6px';modal.querySelector('.scs-team-editor-head').append(buildLabel);
  // Mount inside the invoking tournament overlay so its existing modal CSS and
  // stacking context apply. In particular, Team Tournament has a high-z-index
  // overlay and a body-mounted selector would be hidden underneath it on iOS.
