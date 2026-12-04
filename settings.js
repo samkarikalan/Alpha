@@ -1339,6 +1339,14 @@ async function scsTournamentRegisterCreateSub(){
   await scsTournamentRegisterLoadClubs();
  }catch(e){if(msg)msg.textContent=e.message||String(e)}
 }
+function scsTournamentRegistrationDone(){
+  if(!window.__scsTournamentRegistration)return;
+  const register=document.getElementById('vaultRegisterPage');if(register)register.style.display='none';
+  window.__scsTournamentRegistration=false;window.__scsTournamentRegistrationClub=null;
+  document.body.classList.remove('scs-tournament-register-open');
+  if(typeof showPage==='function')showPage('scsTournamentPlayersListPage',null);
+  if(typeof scsTournamentPlayersListOpen==='function')scsTournamentPlayersListOpen();
+}
 function vaultRenderRegister() {
 const container = document.getElementById('vaultRegisterContainer');
 if (!container) return;
@@ -1427,7 +1435,12 @@ ${window.__scsTournamentRegistration ? '<div id="scsTournamentRegisterClubs" cla
   </div>
 </div>`;
 
-if(window.__scsTournamentRegistration)scsTournamentRegisterLoadClubs();
+if(window.__scsTournamentRegistration){
+  container.querySelector('#vregAddToSessionBtn')?.remove();
+  const done=document.createElement('button');done.type='button';done.className='register-save-btn';done.dataset.tournamentPlayersDone='';done.textContent='Done';done.onclick=scsTournamentRegistrationDone;
+  done.style.cssText='position:sticky;bottom:0;z-index:2;margin-top:16px;width:100%';container.append(done);
+  scsTournamentRegisterLoadClubs();
+}
 window._regDefaultGender = 'Male';
 if (typeof _regStagingList !== 'undefined') _regStagingList = [];
 }
@@ -1525,7 +1538,7 @@ localStorage.removeItem('kbrr_cache_players');
 localStorage.removeItem('kbrr_cache_ts');
 
 // Show Add all to Session button if any succeeded
-if (successCount > 0) {
+if (successCount > 0 && !window.__scsTournamentRegistration) {
   const successPlayers = _regStagingList.filter(p => p.status === 'success').map(p => ({ name: p.name, gender: p.gender || 'Male' }));
   const existingAddBtn = document.getElementById('vregBulkAddToSessionBtn');
   if (existingAddBtn) existingAddBtn.remove();
@@ -1594,7 +1607,7 @@ await sbPost('memberships', {
 setFb('✅ ' + nickname + ' registered!', true);
 // Show Add to Session button
 const addBtn = document.getElementById('vregAddToSessionBtn');
-if (addBtn) {
+if (addBtn && !window.__scsTournamentRegistration) {
   addBtn.style.display = '';
   addBtn.dataset.name   = nickname;
   addBtn.dataset.gender = gender;
@@ -1607,9 +1620,7 @@ document.getElementById('vregLevel').value = '5';
 // Invalidate player cache
 localStorage.removeItem('kbrr_cache_players');
 localStorage.removeItem('kbrr_cache_ts');
-if(window.__scsTournamentRegistration && window._regNavSource==='tournamentManager'){
-  if(typeof vaultRegisterClose==='function')vaultRegisterClose();
-}
+
 
 } catch(e) {
 setFb('❌ ' + e.message, false);

@@ -3264,6 +3264,7 @@ function vaultRegisterClose() {
 
 /* ── Register page: add newly registered player to today's session ── */
 function vaultRegisterAndAddToSession(btn) {
+  if(window.__scsTournamentRegistration)return;
   var name   = btn.dataset.name;
   var gender = btn.dataset.gender || 'Male';
   if (!name) return;
@@ -3299,6 +3300,7 @@ function vaultRegisterAndAddToSession(btn) {
 
 /* ── Bulk register: add all successfully registered players to session ── */
 function vaultBulkAddToSession(players, btn) {
+  if(window.__scsTournamentRegistration)return;
   var added = 0;
   players.forEach(function(p) {
     var nameKey = p.name.toLowerCase();
