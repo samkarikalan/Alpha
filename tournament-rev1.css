@@ -624,3 +624,14 @@ html body [data-assist-only="true"] .scs-tm-bottom-nav{display:none!important}
 
 .scs-navigation-loading{position:fixed;z-index:2147483550;left:50%;top:calc(env(safe-area-inset-top,0px) + 105px);transform:translateX(-50%);display:flex;align-items:center;gap:12px;max-width:calc(100vw - 32px);padding:14px 18px;border:1px solid #75b6d6;border-radius:12px;background:#102d4bf5;color:#eef7ff;font:600 15px/1.4 system-ui;box-shadow:0 8px 24px #0006;pointer-events:none}
 .scs-navigation-spinner{width:20px;height:20px;flex:none;border:3px solid #48718d;border-top-color:#65ddd4;border-radius:50%;animation:scs-page-spin .8s linear infinite}
+
+/* Published Assist action; scoped so ordinary event and rounds buttons retain their styles. */
+html body #scsGroupTournament .scs-assist-published{display:flex;align-items:center;gap:12px;margin:20px 0;color:#e4edf7;font-size:clamp(16px,4vw,20px);line-height:1.4}
+html body #scsGroupTournament .scs-assist-published>span{display:grid;place-items:center;flex:0 0 30px;height:30px;border-radius:50%;background:#1fbe64;color:#073f2b;font-weight:900}
+html body #scsGroupTournament button.scs-assist-start{display:flex!important;align-items:center;justify-content:center;gap:22px;width:100%;min-height:80px;margin:0 0 24px;padding:14px 24px;border:2px solid #b0f4bc!important;border-radius:999px!important;background:linear-gradient(180deg,#29d943,#079535)!important;color:#fff!important;box-shadow:0 0 18px #2de35435,inset 0 2px 2px #ffffff40;font-size:clamp(24px,6vw,32px)!important;font-weight:800;line-height:1.2}
+html body #scsGroupTournament .scs-assist-play{display:grid;place-items:center;flex:0 0 44px;height:44px;border-radius:50%;background:#fff;color:#12ab40;font-size:26px;padding-left:3px;box-sizing:border-box}
+html body #scsGroupTournament .scs-assist-start-label{display:flex;align-items:center;gap:18px;border-left:2px solid #ffffff55;padding-left:24px}
+html body #scsGroupTournament button.scs-assist-start:disabled{opacity:.65;cursor:wait}
+html body #scsGroupTournament button.scs-assist-start:focus-visible{outline:3px solid #fff;outline-offset:4px}
+
+html body #scsGroupTournament .scs-assist-play::before{content:"";width:0;height:0;border-top:11px solid transparent;border-bottom:11px solid transparent;border-left:16px solid #12ab40}

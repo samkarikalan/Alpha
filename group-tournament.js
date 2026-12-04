@@ -374,10 +374,10 @@ async function startTournament(){
  if(startingEvent)return false;
  if(!SCSEventCourtPool.ready(el())){groupStartStatus(SCSEventCourtPool.explain(el())||'Allocate a court before starting this event.');return false;}
  const issues=groupEventSetupIssues();if(issues.length){groupStartStatus('Complete Event setup: '+issues.join(' '));return false;}
- startingEvent=true;const button=el()?.querySelector('[data-start]'),caption=button?.textContent;if(button){button.disabled=true;button.textContent='Starting event…';button.setAttribute('aria-busy','true');}groupStartStatus('Creating fixtures… Your saved setup is retained.');
+ startingEvent=true;const button=el()?.querySelector('[data-start]'),caption=button?.innerHTML;if(button){button.disabled=true;button.textContent='Starting event…';button.setAttribute('aria-busy','true');}groupStartStatus('Creating fixtures… Your saved setup is retained.');
  try{const result=await startGroupEventRun();if(!result)groupStartStatus('Event was not started. Review the message or confirm Start Event, then retry.');return result;}
  catch(error){groupStartStatus(error.message||'Could not start this event. Your saved setup is retained. Retry.');return false;}
- finally{startingEvent=false;if(button?.isConnected){button.disabled=false;button.textContent=caption;button.removeAttribute('aria-busy');}}
+ finally{startingEvent=false;if(button?.isConnected){button.disabled=false;button.innerHTML=caption;button.removeAttribute('aria-busy');}}
 }
 async function startGroupEventRun(){if(viewOnly)return false;
  if(!created||!assistComplete(2)||!assistComplete(3)){alert('Complete and confirm event setup first.');return false}
@@ -600,7 +600,7 @@ function assignCourt(id,flow){
 // Group Assist uses existing player, setup, group assignment and match cards.
 // The local group record is a draft until Step 4 confirms it.
 function groupAssistPublished(){return !!window.SCSTournamentLocal?.isPublishedEvent?.({_scsCloudTournamentId:cloudTournamentId});}
-function groupAssistStart(){return groupAssistPublished()&&!started?'<p role="status">Published to server. Ready to start.</p><button type="button" class="scs-gt-primary" data-start>Start Event →</button>':'';}
+function groupAssistStart(){return groupAssistPublished()&&!started?'<p class="scs-assist-published" role="status"><span aria-hidden="true">✓</span>Published to server. Ready to start.</p><button type="button" class="scs-gt-primary scs-assist-start" data-start><span class="scs-assist-play" aria-hidden="true"></span><span class="scs-assist-start-label">Start Event <span aria-hidden="true">→</span></span></button>':'';}
 function assistComplete(step){
  if(step===1)return teamDrafts.length>=2&&teamDrafts.every(team=>Array.isArray(team)&&team.length===2&&team[0]&&team[1]);
  if(step===2)return assistPatternReady&&groupSetupStatus().valid&&config.per===groupSetupStatus().per;
