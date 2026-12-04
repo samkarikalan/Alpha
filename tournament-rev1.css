@@ -613,3 +613,11 @@ body.app-light :is(#scsGroupTournament#scsGroupTournament,#scsTeamTournament#scs
 .scs-api-player-selector .is-selected .scs-player-selection-check{background:#167cbe;border-color:#69d8ff}
 .scs-api-player-selector button.scs-api-select-row.is-selected{border-color:#69d8ff;background:#174d69}
 .scs-api-player-selector button.scs-api-select-row:focus-visible{outline:2px solid #69d8ff;outline-offset:2px}
+
+/* Setup shows only the current Assist step, without live-operation widgets. */
+html body [data-assist-only="true"] [data-event-editor-banner],
+html body [data-assist-only="true"] .scs-event-iassign-control,
+html body [data-assist-only="true"] [data-event-court-pool-status],
+html body [data-assist-only="true"] [data-event-court-overview],
+html body [data-assist-only="true"] .scs-tm-bottom-nav{display:none!important}
+:is(html:root[data-scs-sport],html) body:is(body,[class]) :is(#scsGroupTournament,#scsTeamTournament,#scsTournamentOverlay).scs-workspace-shell[data-assist-only="true"] nav.scs-four-tab-nav.scs-tm-bottom-nav{display:none!important}
