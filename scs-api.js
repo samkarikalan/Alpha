@@ -27,10 +27,10 @@ api.tournamentAccess={attach(root,viewer){
  if(!viewer)return;
  const mutating=el=>{
   const text=(el.textContent||'').trim().replace(/^[^A-Za-z]+/,'');
-  return /^(?:save|delete|edit|remove|add|create|generate|start|approve|assign|clear|reset|confirm|finish|complete|mark completed|new tournament|new event|build bracket|update score|auto.assign|shuffle|set password|change password)\b/i.test(text)||el.matches('[data-remove],[data-choose],[data-start],[data-approve],[data-add-event],[data-courts],[data-config],[data-slot],[data-team-remove]');
+  return /^(?:save|delete|edit|remove|add|create|generate|start|approve|assign|clear|reset|confirm|finish|complete|mark completed|new tournament|new event|build bracket|update score|auto.assign|shuffle|set password|change password)\b/i.test(text)||el.matches('[data-player-toggle],[data-player-done],[data-remove],[data-choose],[data-start],[data-approve],[data-add-event],[data-courts],[data-config],[data-slot],[data-team-remove]');
  };
  const apply=()=>{
-  root.querySelectorAll('input,select,textarea').forEach(el=>{if(el.matches('select[data-results-group-select]'))return;el.disabled=true;el.setAttribute('aria-readonly','true')});
+  root.querySelectorAll('input,select,textarea').forEach(el=>{if(el.matches('select[data-results-group-select],select[data-subclub]'))return;el.disabled=true;el.setAttribute('aria-readonly','true')});
   root.querySelectorAll('[contenteditable]').forEach(el=>el.contentEditable='false');
   root.querySelectorAll('button,[role="button"],a[onclick]').forEach(el=>{if(mutating(el)){el.hidden=true;el.style.setProperty('display','none','important');el.setAttribute('aria-disabled','true');if('disabled'in el)el.disabled=true}});
  };
@@ -315,7 +315,7 @@ async function pickRegisteredRoster(onDone, providers={}){
  const {registeredClubChoices,registeredClubPlayers,playerRow,hydratePlayerCards}=providers;
  if([registeredClubChoices,registeredClubPlayers,playerRow,hydratePlayerCards].some(f=>typeof f!=='function'))throw Error('Shared roster picker requires registered-club providers');
  const modal=document.createElement('section');modal.className='scs-tm-entry-modal';
- modal.innerHTML='<div class="scs-tm-entry-editor scs-team-club-editor"><div class="scs-team-club-scroll"><div class="scs-team-editor-head"><h3>Club players</h3><p>Select a registered sub-club and its players</p></div><label>Sub-club<select data-club><option value="">Select a sub-club</option></select></label><p data-status>Loading clubs…</p><div data-roster></div></div><div class="scs-tm-import-actions"><button type="button" data-cancel>'+esc(tx('scsTournamentCancel','Cancel'))+'</button><button type="button" class="scs-tm-primary" data-done>'+esc(tx('scsTournamentDone','Done'))+'</button></div></div>';
+ modal.innerHTML='<div class="scs-tm-entry-editor scs-team-club-editor"><div class="scs-team-club-scroll"><div class="scs-team-editor-head"><h3>Club players</h3><p>Select a registered sub-club and its players</p></div><label>Sub-club<select data-club><option value="">Select a sub-club</option></select></label><p data-status>Loading clubs…</p><div data-roster></div></div><div class="scs-tm-import-actions"><button type="button" data-cancel>'+esc(tx('scsTournamentCancel','Cancel'))+'</button><button type="button" class="scs-tm-primary" data-done data-player-done>'+esc(tx('scsTournamentDone','Done'))+'</button></div></div>';
  document.body.appendChild(modal);
  const sel=modal.querySelector('[data-club]'),status=modal.querySelector('[data-status]'),list=modal.querySelector('[data-roster]');let clubs=[],names=[];
  const close=()=>modal.remove();modal.querySelector('[data-cancel]').onclick=close;
@@ -327,10 +327,11 @@ async function pickRegisteredRoster(onDone, providers={}){
 api.players.pickRegisteredRoster=pickRegisteredRoster;
 
 // One tournament-wide player selector. Competition modules own pair/group rules.
-api.players.select=async function({selected=[],onDone,onCancel,host:requestedHost}={}){
+api.players.select=async function({selected=[],onDone,onCancel,host:requestedHost,editorState}={}){
  const selectedMap=new Map((selected||[]).filter(p=>p&&p.player).map(p=>[String(p.subClubId||p.subClub||'')+'|'+String(p.playerId||p.player).toLowerCase(),p]));
- const modal=document.createElement('section');modal.className='scs-tm-entry-modal scs-api-player-selector';modal.setAttribute('role','dialog');modal.setAttribute('aria-modal','true');
- modal.innerHTML='<div class="scs-tm-entry-editor scs-team-club-editor"><div class="scs-team-club-scroll"><div class="scs-team-editor-head"><h3>Tournament Players Manager</h3><p>Select players from the selected main club and its sub-clubs</p></div><label>Club filter<select data-subclub><option value="">All — main club and sub-clubs</option></select></label><p data-status role="status">Loading sub-clubs…</p><div data-players></div><h4 data-count>Selected players ('+selectedMap.size+')</h4></div><div class="scs-tm-import-actions"><button type="button" data-cancel>'+esc(tx('scsTournamentCancel','Cancel'))+'</button><button type="button" class="scs-tm-primary" data-done>'+esc(tx('scsTournamentDone','Done'))+'</button></div></div>';
+ const modal=document.createElement('section');modal.className='scs-tm-entry-modal scs-api-player-selector';modal.dataset.playerSelectorBuild='Full-24';modal.setAttribute('role','dialog');modal.setAttribute('aria-modal','true');
+ modal.innerHTML='<div class="scs-tm-entry-editor scs-team-club-editor"><div class="scs-team-club-scroll"><div class="scs-team-editor-head"><h3>Tournament Players Manager</h3><p>Select players from the selected main club and its sub-clubs</p></div><label>Club filter<select data-subclub><option value="">All — main club and sub-clubs</option></select></label><p data-status role="status">Loading sub-clubs…</p><div data-players></div><h4 data-count>Selected players ('+selectedMap.size+')</h4></div><div class="scs-tm-import-actions"><button type="button" data-cancel>'+esc(tx('scsTournamentCancel','Cancel'))+'</button><button type="button" class="scs-tm-primary" data-done data-player-done>'+esc(tx('scsTournamentDone','Done'))+'</button></div></div>';
+ const buildLabel=document.createElement('small');buildLabel.textContent='Full-24';buildLabel.style.cssText='display:block;text-align:right;opacity:.65;font-size:11px;margin-top:6px';modal.querySelector('.scs-team-editor-head').append(buildLabel);
  // Mount inside the invoking tournament overlay so its existing modal CSS and
  // stacking context apply. In particular, Team Tournament has a high-z-index
  // overlay and a body-mounted selector would be hidden underneath it on iOS.
@@ -345,10 +346,11 @@ api.players.select=async function({selected=[],onDone,onCancel,host:requestedHos
  const layerWatch=new MutationObserver(()=>{if(!modal.isConnected)restoreLayer();});
  if(host!==document.body){host.style.setProperty('z-index','2147483500','important');layerWatch.observe(host,{childList:true});}
  host.appendChild(modal);
+ const canEdit=window.SCSEventEditor?.bindPlayerSelector?.(modal,host,editorState)||(()=>host.dataset.tournamentMode!=='viewer');
  const sel=modal.querySelector('[data-subclub]'),status=modal.querySelector('[data-status]'),list=modal.querySelector('[data-players]'),count=modal.querySelector('[data-count]');
- const finish=(value)=>{modal.remove();restoreLayer();if(value===null){if(onCancel)onCancel();return null}if(onDone)onDone(value.map(p=>({playerId:p.playerId||null,player:p.player,subClubId:p.subClubId||null,subClub:p.subClub,gender:p.gender,level:p.level})));return value};
+ const finish=(value)=>{if(value!==null&&!canEdit()){status.textContent='Editing access is required. Reopen this event and enter its password.';return;}modal.remove();restoreLayer();if(value===null){if(onCancel)onCancel();return null}if(onDone)onDone(value.map(p=>({playerId:p.playerId||null,player:p.player,subClubId:p.subClubId||null,subClub:p.subClub,gender:p.gender,level:p.level})));return value};
  modal.querySelector('[data-cancel]').onclick=()=>finish(null);
- const redrawCount=()=>count.textContent='Selected players ('+selectedMap.size+')';
+ count.setAttribute('role','status');count.setAttribute('aria-live','polite');const redrawCount=()=>{count.textContent='Selected players ('+selectedMap.size+')';modal.querySelector('[data-done]').textContent=selectedMap.size?'Done · '+selectedMap.size+' selected':'Done';};
  let clubs=[],mainClub=null;
  const timed=(work)=>Promise.race([Promise.resolve().then(work),new Promise((_,reject)=>setTimeout(()=>reject(new Error('Request timed out. Check connection and try again.')),15000))]);
  try{mainClub=await timed(()=>scsResolveOrganizerClub());clubs=await timed(()=>dbGetSubClubs(mainClub.id));[mainClub,...clubs].forEach(c=>{const o=document.createElement('option');o.value=c.id;o.textContent=c.name;sel.appendChild(o)});status.textContent='Showing players from '+(mainClub.name||'main club')+' and its sub-clubs.';await loadSelection();}
@@ -371,8 +373,11 @@ api.players.select=async function({selected=[],onDone,onCancel,host:requestedHos
     const n=Number(details.level);return {playerId:m.player_id||null,player:String(m.nickname).trim(),subClubId:club.id,subClub:club.name||'',gender,level:Number.isInteger(n)&&n>=1&&n<=5?n:null};
    })).filter(p=>{const key=p.playerId?'id:'+p.playerId:'club:'+p.subClubId+'|'+p.player.toLowerCase();if(seen.has(key))return false;seen.add(key);return true});
    list.innerHTML='';players.forEach(p=>{
-    const key=String(p.subClubId||p.subClub)+'|'+String(p.playerId||p.player).toLowerCase();const row=document.createElement('label');row.className='scs-gt-player scs-team-level-row scs-api-select-row';
-    const checkbox=document.createElement('input');checkbox.type='checkbox';checkbox.checked=selectedMap.has(key)||selectedMap.has(p.subClub+'|'+p.player.toLowerCase());checkbox.onchange=()=>{if(checkbox.checked){selectedMap.delete(p.subClub+'|'+p.player.toLowerCase());selectedMap.set(key,p);}else {selectedMap.delete(key);selectedMap.delete(p.subClub+'|'+p.player.toLowerCase())}redrawCount()};
+    const key=String(p.subClubId||p.subClub)+'|'+String(p.playerId||p.player).toLowerCase();const row=document.createElement('button');row.type='button';row.className='scs-gt-player scs-team-level-row scs-api-select-row';row.dataset.playerToggle='';row.setAttribute('role','checkbox');row.setAttribute('aria-label',p.player+(p.subClub?' · '+p.subClub:''));
+    const checkbox=document.createElement('span');checkbox.className='scs-player-selection-check';checkbox.setAttribute('aria-hidden','true');
+    const selected=()=>selectedMap.has(key)||selectedMap.has(p.subClub+'|'+p.player.toLowerCase());
+    const paintSelection=()=>{const checked=selected();row.setAttribute('aria-checked',String(checked));checkbox.textContent=checked?'✓':'';row.classList.toggle('is-selected',checked);};
+    row.onclick=()=>{if(!canEdit()){status.textContent='Editing access is required. Reopen this event and enter its password.';return;}if(selected()){selectedMap.delete(key);selectedMap.delete(p.subClub+'|'+p.player.toLowerCase());}else{selectedMap.delete(p.subClub+'|'+p.player.toLowerCase());selectedMap.set(key,p);}paintSelection();redrawCount();};paintSelection();
     const content=document.createElement('span');content.className='scs-api-select-content';
     content.innerHTML=api.cards.rosterPlayer({name:p.player,subClub:p.subClub,level:p.level,gender:p.gender,levelMarkup:'<span class="scs-tournament-gender-level">'+esc((p.gender==='Female'?'L':p.gender==='Male'?'M':'')+(p.level??'—'))+'</span>'});
     const slot=content.querySelector('.scs-tm-ring-slot');if(slot){slot.dataset.tmPlayerId=p.playerId||'';slot.dataset.tmSubclubId=p.subClubId||'';slot.dataset.tmGender=p.gender||'';slot.dataset.tmLevel=p.level??'';}

@@ -607,3 +607,9 @@ body.app-light :is(#scsGroupTournament#scsGroupTournament,#scsTeamTournament#scs
 .scs-event-upcoming-card[open] .scs-upcoming-chevron{transform:rotate(90deg)}
 .scs-event-upcoming-details{padding-top:10px}
 .scs-event-upcoming-details .scs-status-match-card{margin:0}
+
+.scs-api-player-selector button.scs-api-select-row{appearance:none;text-align:left;color:inherit;font:inherit;cursor:pointer;touch-action:manipulation}
+.scs-api-player-selector .scs-player-selection-check{display:inline-flex;align-items:center;justify-content:center;flex:0 0 24px;width:24px;height:24px;border:2px solid #93b4cf;border-radius:6px;background:#08213b;color:#fff;font-size:18px;font-weight:800;box-sizing:border-box;pointer-events:none}
+.scs-api-player-selector .is-selected .scs-player-selection-check{background:#167cbe;border-color:#69d8ff}
+.scs-api-player-selector button.scs-api-select-row.is-selected{border-color:#69d8ff;background:#174d69}
+.scs-api-player-selector button.scs-api-select-row:focus-visible{outline:2px solid #69d8ff;outline-offset:2px}

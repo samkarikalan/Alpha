@@ -721,7 +721,7 @@ function tournamentTeamsCard(){
 function openPlayersManager(){if(readonly)return false;
  if(!draw||!root||readonly)return;
  const previous=Array.isArray(draw.selectedPlayerDetails)?draw.selectedPlayerDetails:[];
- window.SCSTournamentPlayersPage.open({host:root,selected:previous,onDone:function(players){
+ window.SCSTournamentPlayersPage.open({host:root,editorState:{...draw,_scsEventFormat:'knockout',_scsKoEventId:koActiveId,_scsParentTournamentId:koMain?._scsClientTournamentId||koMain?.id},selected:previous,onDone:function(players){
   draw.selectedPlayerDetails=players;
   preserveTeamPlayerDetails(draw);
   const byClub=new Map();players.forEach(p=>{if(!byClub.has(p.subClub))byClub.set(p.subClub,[]);byClub.get(p.subClub).push(p.player)});
