@@ -55,9 +55,11 @@ function restoreActiveEvent(){
 }
 
 function newId(){return typeof crypto!=='undefined'&&crypto.randomUUID?crypto.randomUUID():'scs-'+Date.now()+'-'+Math.random().toString(36).slice(2)}
-function persistMain(){
+function persistMain(localOnly=false){
  if(!main||viewOnly)return;main._scsTournamentFormat='team';
  localStorage.setItem(MAIN_KEY,JSON.stringify(main));
+ if(localOnly)return;
+ if(window.SCSTournamentLocal?.isPublishedTournament?.(main)&&window.SCSEventEditor&&!SCSEventEditor.proofFor(main))return;
  if(typeof window.scsQueueTournamentCloudSave==='function')window.SCSTournamentStore.queue('team',main);
 }
 function saveEventIndex(){if(viewOnly)return false;
@@ -70,7 +72,7 @@ function saveEventIndex(){if(viewOnly)return false;
  entry.matches=state.encounters.reduce((n,e)=>n+(e.matches||[]).length,0);
  entry.cloudId=state._scsCloudTournamentId||entry.cloudId||'';
  entry.updatedAt=new Date().toISOString();
- persistMain();
+ persistMain(true);
 }
 function openMain(){
  restoreActiveEvent();
@@ -122,7 +124,7 @@ async function submitEvent(){if(viewOnly||eventCreating)return false;
   window.SCSTournamentStore.save('team',snapshot).then(id=>{
    if(!id)return;
    const entry=main?.events.find(e=>e.id===eventId);
-   if(entry){entry.cloudId=id;persistMain()}
+   if(entry){entry.cloudId=id;persistMain(true)}
    if(state._scsClientTournamentId===eventId){state._scsCloudTournamentId=id;saveEventIndex()}
   }).catch(e=>console.warn('New event save:',e));
  }
