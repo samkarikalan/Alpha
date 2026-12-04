@@ -635,3 +635,30 @@ html body #scsGroupTournament button.scs-assist-start:disabled{opacity:.65;curso
 html body #scsGroupTournament button.scs-assist-start:focus-visible{outline:3px solid #fff;outline-offset:4px}
 
 html body #scsGroupTournament .scs-assist-play::before{content:"";width:0;height:0;border-top:11px solid transparent;border-bottom:11px solid transparent;border-left:16px solid #12ab40}
+
+/* Compact event controls: collapse changes presentation only. */
+html body .scs-compact-event-card{padding:0!important;border:1px solid #4bbfb7!important;border-radius:16px!important;overflow:hidden;background:linear-gradient(145deg,#12364c,#09263e)!important;margin:12px!important;display:block!important}
+html body .scs-compact-event-card .scs-compact-card-heading{display:flex!important;align-items:center;gap:10px;padding:12px 14px!important;margin:0!important;flex-wrap:wrap;background:linear-gradient(120deg,#087c69,#07554f)}
+html body .scs-assignment-control-card .scs-compact-card-heading{background:linear-gradient(120deg,#1469b9,#104b80)}
+html body .scs-compact-card-heading>strong,html body .scs-compact-card-heading>div:first-child{flex:1;min-width:110px}
+html body .scs-compact-card-heading strong,html body .scs-compact-card-heading h3{font-size:18px!important;margin:0;display:flex;align-items:center;gap:9px;line-height:1.3}
+html body .scs-compact-card-icon{display:inline-grid;place-items:center;width:32px;height:32px;flex:none;border-radius:9px;background:#ffffff18;font-size:27px;color:#dcfff8}
+html body .scs-compact-card-heading p{margin:3px 0 0!important;font-size:11px!important}
+html body .scs-compact-card-heading [data-event-iassign]{min-width:66px!important;min-height:38px!important;padding:5px 12px!important;font-size:17px!important;border-radius:999px!important}
+html body .scs-compact-card-heading .scs-tm-court-picker{gap:5px!important}
+html body .scs-compact-card-heading .scs-tm-court-picker button{width:34px!important;min-width:34px!important;min-height:34px!important;padding:3px!important;border-radius:9px!important}
+html body .scs-compact-card-heading .scs-tm-court-picker b{font-size:19px!important;min-width:25px;text-align:center}
+html body .scs-compact-card-heading button.scs-compact-card-toggle{width:30px!important;min-width:30px!important;min-height:34px!important;padding:0!important;border:0!important;background:transparent!important;box-shadow:none!important;color:white;font-size:26px!important}
+html body .scs-compact-event-card>[data-event-auto-info],html body .scs-compact-event-card>[data-event-auto-status]{margin:12px 14px!important;font-size:14px!important;line-height:1.5}
+html body .scs-compact-event-card>[data-event-auto-status]{padding-top:10px;border-top:1px solid #658eaa77}
+html body .scs-compact-event-card .scs-event-iassign-actions{display:flex;gap:8px;flex-wrap:wrap;padding:0 14px 14px}
+html body .scs-compact-event-card .scs-event-iassign-actions button{flex:1;min-width:100px;font-size:13px!important;min-height:38px!important;padding:6px 10px!important}
+html body .scs-compact-event-card .scs-compact-card-heading [data-court-guidance]{flex-basis:100%;font-size:13px!important;margin-top:6px!important}
+html body .scs-compact-event-card .scs-assignment-refresh{margin:0 14px 12px!important;padding-top:8px}
+html body .scs-compact-collapsed>:not(.scs-compact-card-heading),html body .scs-compact-collapsed .scs-compact-card-heading [data-court-guidance],html body .scs-compact-collapsed .scs-compact-card-heading p{display:none!important}
+
+html body .scs-compact-card-heading{color:#eef7ff}
+html body .scs-compact-card-heading h3,html body .scs-compact-card-heading p,html body .scs-compact-card-heading b{color:#eef7ff!important}
+html body .scs-compact-card-heading>button.scs-compact-card-toggle{order:3}
+html body .scs-compact-card-heading>[data-court-guidance]{order:4;color:#d5e7f5!important;background:#10344d;border:1px solid #648ea8;border-radius:12px;padding:12px;box-sizing:border-box}
+html body .scs-compact-event-card .scs-assignment-refresh button{border:1px solid #75a9cc;border-radius:10px;background:#154467;color:#fff;font-weight:700;padding:8px 18px;min-height:38px}
