@@ -662,3 +662,8 @@ html body .scs-compact-card-heading h3,html body .scs-compact-card-heading p,htm
 html body .scs-compact-card-heading>button.scs-compact-card-toggle{order:3}
 html body .scs-compact-card-heading>[data-court-guidance]{order:4;color:#d5e7f5!important;background:#10344d;border:1px solid #648ea8;border-radius:12px;padding:12px;box-sizing:border-box}
 html body .scs-compact-event-card .scs-assignment-refresh button{border:1px solid #75a9cc;border-radius:10px;background:#154467;color:#fff;font-weight:700;padding:8px 18px;min-height:38px}
+
+html body #scsTournamentPersistentHeader #scsTournamentHeaderScoreRefresh{min-width:42px;min-height:42px;padding:5px 10px;font-size:26px;line-height:1;border:1px solid #82b3de;border-radius:12px;background:#24578c;color:white}
+html body #scsTournamentHeaderScoreRefresh[aria-busy="true"]{opacity:.65}
+#scsScoreRefreshStatus{position:fixed;left:50%;top:calc(var(--scs-tournament-header-bottom,110px) + 8px);transform:translateX(-50%);z-index:2147483550;max-width:calc(100vw - 32px);box-sizing:border-box;margin:0;padding:10px 16px;border:1px solid #6faec6;border-radius:10px;background:#12364d;color:#edf7ff;font:14px/1.4 system-ui;box-shadow:0 5px 20px #0005}
+#scsScoreRefreshStatus[hidden]{display:none!important}
