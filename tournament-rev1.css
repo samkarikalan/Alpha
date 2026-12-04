@@ -621,3 +621,6 @@ html body [data-assist-only="true"] [data-event-court-pool-status],
 html body [data-assist-only="true"] [data-event-court-overview],
 html body [data-assist-only="true"] .scs-tm-bottom-nav{display:none!important}
 :is(html:root[data-scs-sport],html) body:is(body,[class]) :is(#scsGroupTournament,#scsTeamTournament,#scsTournamentOverlay).scs-workspace-shell[data-assist-only="true"] nav.scs-four-tab-nav.scs-tm-bottom-nav{display:none!important}
+
+.scs-navigation-loading{position:fixed;z-index:2147483550;left:50%;top:calc(env(safe-area-inset-top,0px) + 105px);transform:translateX(-50%);display:flex;align-items:center;gap:12px;max-width:calc(100vw - 32px);padding:14px 18px;border:1px solid #75b6d6;border-radius:12px;background:#102d4bf5;color:#eef7ff;font:600 15px/1.4 system-ui;box-shadow:0 8px 24px #0006;pointer-events:none}
+.scs-navigation-spinner{width:20px;height:20px;flex:none;border:3px solid #48718d;border-top-color:#65ddd4;border-radius:50%;animation:scs-page-spin .8s linear infinite}

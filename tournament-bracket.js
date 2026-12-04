@@ -1271,10 +1271,10 @@ function koGenerateFixtures(){
  draw.knockoutFixturesGenerated=true;saveAssistDraft();assistStep=0;assistIndex();
 }
 
-function saveAssistDraft(){
+function saveAssistDraft(strict=false){
  preserveTeamPlayerDetails(draw);
  if(readonly||assistSaved||!draw)return;
- try{localStorage.setItem(koDraftKey(),JSON.stringify({draw:draw,step:assistStep,assignmentsConfirmed:assistAssignmentsConfirmed,updated:Date.now()}));if(koMain&&koActiveId)koSyncEvent(draw)}catch(e){}
+ try{localStorage.setItem(koDraftKey(),JSON.stringify({draw:draw,step:assistStep,assignmentsConfirmed:assistAssignmentsConfirmed,updated:Date.now()}));if(koMain&&koActiveId)koSyncEvent(draw)}catch(e){if(strict)throw e;}
 }
 function restoreAssistDraft(){
  try{var raw=localStorage.getItem(koDraftKey());if(!raw)return null;var data=JSON.parse(raw);if(data&&data.draw&&Array.isArray(data.draw.entries)){assistAssignmentsConfirmed=!!(data.assignmentsConfirmed||data.draw.assistAssignmentsConfirmed);return preserveTeamPlayerDetails(data.draw)}return null}catch(e){return null}
@@ -1310,9 +1310,9 @@ function assistPlayersTeams(){if(root)root.dataset.assistOnly='true';
  root.innerHTML='<section style="max-width:720px;margin:auto;padding:14px">'+tournamentPoolCard()+assistTeamsCard()+'<div class="scs-ko-players-done"><button type="button" onclick="SCSTournament.assistFinishPlayers()" '+(assistReady(1)?'':'disabled')+'>Done</button></div></section>';
  hydrateTournamentPlayerCards();
 }
-function assistFinishPlayers(){if(readonly)return false;
+async function assistFinishPlayers(){if(readonly)return false;
  if(!assistReady(1)){alert('Assign players to every team before completing Step 1.');return}
- assistBack();
+ return commitAssistStep(()=>assistBack());
 }
 function assistConfirmAssignments(){if(readonly)return false;
  if(!assistReady(2)||!assistReady(1)){alert('Assign two players to every team before confirming.');return}
@@ -1426,13 +1426,19 @@ async function assistSaveDraft(){if(readonly)return false;
   return false;
  }finally{if(button)button.disabled=false}
 }
+let assistCommitBusy=false;
+async function commitAssistStep(next){if(assistCommitBusy)return false;assistCommitBusy=true;const originalRoot=root,originalDraw=draw,buttons=[...root.querySelectorAll('button')].filter(b=>b.textContent.trim()==='Done');for(const b of buttons){b.disabled=true;b.textContent='Saving…';}
+ try{saveAssistDraft(true);await localTournamentSave(originalDraw);if(window.SCSTournamentLocal){await SCSTournamentLocal.saveTournament('knockout',originalDraw);await SCSTournamentLocal.settled();}else if(window.SCSTournamentStore)await SCSTournamentStore.save('knockout',originalDraw);if(root===originalRoot&&draw===originalDraw&&!root.hidden)next?.();return true;}
+ catch(error){if(root===originalRoot&&draw===originalDraw){let status=root.querySelector('[data-assist-save-status]');if(!status){status=document.createElement('p');status.dataset.assistSaveStatus='';status.setAttribute('role','status');root.append(status);}status.textContent='Could not save this step. '+(error.message||'Try Done again.');}return false;}
+ finally{assistCommitBusy=false;for(const b of buttons)if(b.isConnected){b.disabled=false;b.textContent='Done';}}
+}
 async function assistCloseStep(){
- if(readonly||assistSaved){close();return}
+ if(readonly){close();return}if(assistSaved)return commitAssistStep(()=>close());
  // Pattern preview is already live. Validate and commit its selected BYE layout
  // when closing the step, rather than requiring a redundant Review button.
  if(assistStep===2&&byeSelection){
   if(byeSelection.leftSelected.length===byeSelection.needLeft&&byeSelection.rightSelected.length===byeSelection.needRight){
-   await confirmByeSelection();
+   await confirmByeSelection();await commitAssistStep();
   }
   return;
  }
@@ -1443,8 +1449,8 @@ async function assistCloseStep(){
   assistAssignmentsConfirmed=true;
   if(draw)draw.assistAssignmentsConfirmed=true;
  }
- // Preserve incomplete work. Never finalize a tournament just by leaving a step.
- assistBack();
+ // Commit the step before returning to Assist; leaving it never publishes.
+ return commitAssistStep(()=>assistBack());
 }
 function assistBack(){saveAssistDraft();assistStep=0;byeSelection=null;assistIndex()}
 function bindKoScoreCards(){if(!root)return;root.querySelectorAll('[data-ko-completed-card],[data-ko-court-card]').forEach(function(card){if(card._scsKoScoreBound)return;card._scsKoScoreBound=true;function open(){if(readonly){openMatchScore(Number(card.dataset.koCompletedCard||card.dataset.koCourtCard),false);return}var id=Number(card.dataset.koCompletedCard||card.dataset.koCourtCard);if(card.hasAttribute('data-ko-completed-card')){openMatchScore(id,false);return}var g=window.SCSCourtCenter&&SCSCourtCenter.tournamentGame&&SCSCourtCenter.tournamentGame(id);if(g&&g.score_status==='scored'&&g.score){openMatchScore(id)}else if(g&&g.started_at){if(window.SCSScoring)SCSScoring.open()}else startCourtMatch(id)}card.addEventListener('click',function(e){if(!e.target.closest('button,a,input,select'))open()});card.addEventListener('keydown',function(e){if(e.target===card&&(e.key==='Enter'||e.key===' ')){e.preventDefault();open()}})})}
