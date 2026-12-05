@@ -682,6 +682,36 @@ html body #scsTournamentHeaderScoreRefresh[aria-busy="true"]{opacity:.65}
 /* Tournament swipe destinations have visibly different backgrounds. */
 html body :is(#scsGroupTournament,#scsTeamTournament,#scsTournamentOverlay)[data-swipe-view="organizer"],html body [data-swipe-view="organizer"]>[data-scs-workspace-content]{background:#0a203d!important}
 html body :is(#scsGroupTournament,#scsTeamTournament,#scsTournamentOverlay)[data-swipe-view="event"],html body [data-swipe-view="event"]>[data-scs-workspace-content]{background:#073b3d!important}
-html body [data-swipe-view] [data-scs-workspace-content]::before{display:block;padding:7px 14px;font:600 11px/1.4 system-ui;letter-spacing:.06em;text-transform:uppercase}
-html body [data-swipe-view="organizer"] [data-scs-workspace-content]::before{content:"Organizer";color:#a8c5f4;background:#102c50}
-html body [data-swipe-view="event"] [data-scs-workspace-content]::before{content:"Event";color:#9ce5d6;background:#0a4745}
+
+/* Navy organizer and green event workspaces, with no extra role strip. */
+html body [data-swipe-view] [data-scs-workspace-content]::before{content:none!important;display:none!important}
+:is(html:root[data-scs-sport],html) body:is(body,[class]) :is(#scsGroupTournament,#scsTeamTournament,#scsTournamentOverlay)[data-event-identity][data-swipe-view="event"],
+:is(html:root[data-scs-sport],html) body:is(body,[class]) :is(#scsGroupTournament,#scsTeamTournament,#scsTournamentOverlay)[data-event-identity][data-swipe-view="event"]>[data-scs-workspace-content]{background:#003d1c!important}
+html body [data-swipe-view="event"] :is(.scs-gt-sheet,.scs-team-sheet,.scs-tm-panel){background:transparent!important}
+:is(html:root[data-scs-sport],html) body:is(body,[class]) #scsTournamentPersistentHeader[data-event-identity]{background:linear-gradient(115deg,#003b1b,#005029)!important;border-bottom:1px solid #49c879!important}
+html body #scsTournamentPersistentHeader[data-event-identity] #scsTournamentDynamicTitle{background:#0b5731!important;color:#e5f26c!important;border-inline-start-color:#e5f26c!important}
+html body #scsTournamentPersistentHeader[data-event-identity] #scsTournamentHeaderSync{background:#064723!important;border-color:#d5e94c!important;color:#eff57b!important}
+html body #scsTournamentPersistentHeader[data-event-identity] #scsTournamentHeaderScoreRefresh{background:#07532e!important;border-color:#8ae6b2!important}
+html body [data-swipe-view="event"] [data-event-editor-banner]{background:#0b5530!important}
+html body [data-swipe-view="event"] .scs-compact-event-card{background:linear-gradient(135deg,#07552b,#003e1d)!important;border-color:#53db83!important}
+html body [data-swipe-view="event"] .scs-compact-event-card .scs-compact-card-heading{background:linear-gradient(120deg,#087330,#005624)!important}
+html body [data-swipe-view="event"] .scs-compact-card-icon{background:#25b52a!important}
+html body [data-swipe-view="event"] .scs-compact-event-card [data-court-guidance]{background:#084c2a!important;border-color:#48af74!important}
+html body [data-swipe-view="event"] .scs-status-match-card{background:#003d1c!important;border-color:#92efd0!important}
+html body [data-swipe-view="event"] .scs-status-team{background:linear-gradient(115deg,#075724,#003e1b)!important;border-color:#42cc6c!important}
+html body [data-swipe-view="event"] .scs-match-stage-subtitle{color:#ddf84b!important}
+:is(html:root[data-scs-sport],html) body:is(body,[class]) :is(#scsGroupTournament,#scsTeamTournament,#scsTournamentOverlay)[data-event-identity][data-swipe-view="event"] nav.scs-four-tab-nav{background:linear-gradient(110deg,#064b23,#003c1c)!important;border-top-color:#6fe193!important}
+:is(html:root[data-scs-sport],html) body:is(body,[class]) :is(#scsGroupTournament,#scsTeamTournament,#scsTournamentOverlay)[data-event-identity][data-swipe-view="event"] nav.scs-four-tab-nav>button.active{background:linear-gradient(135deg,#88cf00,#20a500)!important;box-shadow:inset 0 0 0 1px #d9f85b,0 3px 8px #0004!important}
+
+:is(html:root[data-scs-sport],html) body:is(body,[class]) :is(#scsGroupTournament,#scsTeamTournament,#scsTournamentOverlay).scs-api-home-host[data-swipe-view="organizer"],
+:is(html:root[data-scs-sport],html) body:is(body,[class]) :is(#scsGroupTournament,#scsTeamTournament,#scsTournamentOverlay).scs-api-home-host[data-swipe-view="organizer"]>[data-scs-workspace-content],
+:is(html:root[data-scs-sport],html) body:is(body,[class]) :is(#scsGroupTournament,#scsTeamTournament,#scsTournamentOverlay)[data-swipe-view="organizer"] :is(.scs-gt-sheet,.scs-team-sheet,.scs-tm-panel){background:#0a203d!important}
+:is(html:root[data-scs-sport],html) body:is(body,[class]) :is(#scsGroupTournament,#scsTeamTournament,#scsTournamentOverlay)[data-event-identity][data-swipe-view="event"] :is(.scs-gt-sheet,.scs-team-sheet,.scs-tm-panel,[data-scs-workspace-content]){background:#003d1c!important;color:#f1fff5!important}
+:is(html:root[data-scs-sport],html) body:is(body,[class]) :is(#scsGroupTournament,#scsTeamTournament,#scsTournamentOverlay)[data-event-identity][data-swipe-view="event"] :is(h2,h3,h4,.scs-tm-live-center-head,.scs-tm-court-head){color:#f1fff5!important}
+:is(html:root[data-scs-sport],html) body:is(body,[class]) :is(#scsGroupTournament,#scsTeamTournament,#scsTournamentOverlay)[data-event-identity][data-swipe-view="event"] .scs-match-stage-subtitle{color:#ddf84b!important}
+html body [data-swipe-view="event"] .scs-tm-court-card.is-free{background:#064723!important;color:#f1fff5!important;border-color:#53af79!important}
+html body [data-swipe-view="event"] :is(.scs-event-iassign-actions,.scs-assignment-refresh) button{background:#0d5633!important;border-color:#68c98e!important;color:#f1fff5!important}
+html body [data-swipe-view="event"] .scs-compact-card-heading .scs-tm-court-picker button{background:linear-gradient(135deg,#46b719,#187e16)!important;border:1px solid #a9e359!important;color:#fff!important}
+:is(html:root[data-scs-sport],html) body:is(body,[class]) :is(#scsGroupTournament,#scsTeamTournament,#scsTournamentOverlay)[data-event-identity][data-swipe-view="event"] :is(.scs-tm-live-center,.scs-status-match-card,.scs-tm-court-card.is-free){background:#003d1c!important;color:#f1fff5!important}
+:is(html:root[data-scs-sport],html) body:is(body,[class]) :is(#scsGroupTournament,#scsTeamTournament,#scsTournamentOverlay)[data-event-identity][data-swipe-view="event"] .scs-status-team{background:linear-gradient(115deg,#075724,#003e1b)!important;border-color:#42cc6c!important;color:#f1fff5!important}
+:is(html:root[data-scs-sport],html) body:is(body,[class]) :is(#scsGroupTournament,#scsTeamTournament,#scsTournamentOverlay)[data-event-identity][data-swipe-view="event"] [data-event-court-pool-status]{background:#064723!important;color:#d9f7e6!important}
