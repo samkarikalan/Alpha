@@ -678,3 +678,10 @@ html body #scsTournamentHeaderScoreRefresh[aria-busy="true"]{opacity:.65}
 .scs-rev1-overview .scs-progress-bar-legend>span{display:inline-flex;align-items:center;gap:6px}
 .scs-rev1-overview .scs-progress-bar-legend i{width:12px;height:12px;border-radius:3px;flex:none}
 .scs-rev1-overview .scs-progress-group .scs-progress-line{flex-wrap:wrap;gap:6px;font-size:13px}
+
+/* Tournament swipe destinations have visibly different backgrounds. */
+html body :is(#scsGroupTournament,#scsTeamTournament,#scsTournamentOverlay)[data-swipe-view="organizer"],html body [data-swipe-view="organizer"]>[data-scs-workspace-content]{background:#0a203d!important}
+html body :is(#scsGroupTournament,#scsTeamTournament,#scsTournamentOverlay)[data-swipe-view="event"],html body [data-swipe-view="event"]>[data-scs-workspace-content]{background:#073b3d!important}
+html body [data-swipe-view] [data-scs-workspace-content]::before{display:block;padding:7px 14px;font:600 11px/1.4 system-ui;letter-spacing:.06em;text-transform:uppercase}
+html body [data-swipe-view="organizer"] [data-scs-workspace-content]::before{content:"Organizer";color:#a8c5f4;background:#102c50}
+html body [data-swipe-view="event"] [data-scs-workspace-content]::before{content:"Event";color:#9ce5d6;background:#0a4745}

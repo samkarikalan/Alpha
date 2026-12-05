@@ -38,7 +38,7 @@ async function koOpenHomeEvent(id,section){
   const group=document.getElementById('scsGroupTournament');if(group&&!group.hidden){window.SCSEventCourtPool?.dispose(group);group.hidden=true;}
   koHome=true;
   if(status){status.hidden=false;status.textContent='Could not open '+(item?.title||'event')+': '+(error.message||String(error))+' · V965-R2';}
-  console.error('Open tournament event failed:',error);
+  window.ScsApi?.events?.swipeViews?.failed?.(host);console.error('Open tournament event failed:',error);
  }
 }
 function koIsGroup(id){return !!(koMain&&koMain.events.some(function(e){return e.id===id&&e.format==='group'}))}
